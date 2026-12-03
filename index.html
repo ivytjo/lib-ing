@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>lib-ing</title>
+<meta name="description" content="which columbia and barnard libraries are open right now, how busy they are, and where to book a study room.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
+<style>
+/* VOICE: a quiet late-night study tool, all lowercase.
+   IDEA: a typewritten index card for each library, with a serif headline.
+   PICTURE: the grid of dark cards, each with a white busyness bar.
+   COLOUR and TYPE: near-black ground, white ink, soft blue for open; courier prime body, source serif 4 headlines.
+   LAYOUT: title and dateline on one row, search and filters beside the summary cells, then a three-column card grid. */
+:root{color-scheme:dark;
+  --bg:#1b1b1b; --card:#232323; --field:#2a2a2a; --ink:#f2f2f2; --muted:#a9a9a9; --line:#555; --hair:#3d3d3d;
+  --open:#8fb4ff; --soon:#5d95ff; --closed:#a9a9a9; --bar:#e8e8e8; --track:#555;
+  --mono:"Courier Prime", "Courier New", ui-monospace, monospace;
+  --serif:"Source Serif 4", Georgia, "Times New Roman", serif;}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--mono);text-transform:lowercase;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+button,input,select{font:inherit;color:inherit;text-transform:lowercase}
+:focus-visible{outline:2px solid var(--open);outline-offset:2px}
+
+/* header */
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px 24px;flex-wrap:wrap;padding-top:max(36px,env(safe-area-inset-top,0px));padding-bottom:18px}
+h1{font-family:var(--serif);font-weight:700;font-size:clamp(40px,6vw,56px);line-height:1.05;margin:0}
+.sub{font-size:clamp(17px,2vw,22px);margin-top:6px;letter-spacing:.02em}
+.when{display:flex;align-items:center;gap:18px;text-align:right;font-size:clamp(14px,1.6vw,18px);line-height:1.7;letter-spacing:.02em}
+.when svg{width:64px;height:auto;flex:none}
+
+/* controls + summary */
+.controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding-bottom:28px;border-bottom:1px solid var(--line)}
+.find{display:grid;gap:12px;align-content:start}
+#q{width:100%;background:var(--field);border:1px solid var(--line);border-radius:4px;padding:14px 16px;font-size:18px;min-height:52px}
+#q::placeholder{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip,#sort{background:transparent;border:1px solid var(--line);border-radius:8px;padding:8px 14px;min-height:46px;font-size:17px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#sort{background:var(--bg);flex:1 1 190px;padding-inline:12px}
+.summary{display:grid;grid-template-columns:repeat(2,minmax(150px,auto));gap:12px}
+.sum{border:1px solid var(--line);border-radius:6px;padding:16px 20px;display:grid;align-content:center;justify-items:center;text-align:center;gap:6px}
+.sum b{font-family:var(--serif);font-weight:700;font-size:clamp(24px,2.6vw,34px);line-height:1.1;text-wrap:balance}
+.sum span{color:var(--muted);font-size:18px}
+
+/* alerts */
+.alerts{display:grid;gap:8px;margin-top:18px}
+.alerts:empty{display:none}
+.alert{display:flex;gap:12px;align-items:baseline;background:var(--card);border:1px solid var(--open);border-radius:8px;padding:10px 14px}
+.alert time{color:var(--muted);font-size:14px;white-space:nowrap}
+.alert button{margin-left:auto;background:none;border:0;color:var(--muted);cursor:pointer;min-height:32px}
+.help{color:var(--muted);font-size:14px;margin:14px 0 0}
+.help button{background:none;border:0;border-bottom:1px solid currentColor;padding:0;color:var(--ink);cursor:pointer}
+
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:20px;padding:30px 0 36px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px 20px 16px;display:flex;flex-direction:column}
+.card.watched{border-color:var(--open)}
+.status{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:18px;padding-inline:14px}
+.status .st::before{content:"▪ "}
+.st.open{color:var(--open)}.st.soon{color:var(--soon)}.st.closed,.st.allday{color:var(--closed)}
+.watch{background:none;border:1px solid var(--hair);border-radius:999px;padding:2px 12px;min-height:32px;font-size:14px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.watch[aria-pressed="true"]{color:var(--bg);background:var(--open);border-color:var(--open)}
+.card h2{font-family:var(--serif);font-weight:700;font-size:clamp(30px,3vw,38px);line-height:1.1;margin:4px 0 6px;padding-inline:14px;text-wrap:balance}
+.where{color:var(--muted);font-size:clamp(17px,1.6vw,20px);letter-spacing:.02em;padding:0 14px 12px;border-bottom:1px solid var(--muted)}
+.body{padding:0 14px}
+.today{margin-top:14px;font-size:17px}
+.meter{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;font-size:17px;margin-top:4px}
+.track{height:8px;border-radius:99px;background:var(--track);overflow:hidden}
+.fill{height:100%;background:var(--bar);border-radius:99px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px;border-top:1px solid var(--muted);border-bottom:1px solid var(--muted)}
+.stat{text-align:center;padding:6px 6px 8px}
+.stat+.stat{border-left:1px solid var(--muted)}
+.stat .k{font-size:15px;color:var(--muted)}
+.stat .v{font-size:21px;white-space:nowrap}
+.vibe{font-family:var(--serif);font-weight:600;font-size:clamp(17px,1.5vw,19px);line-height:1.35;margin:16px 0 6px}
+.facts{list-style:none;margin:0;padding:0 0 0 6px;font-size:15.5px;line-height:1.8}
+.facts li::before{content:"▪ ";font-size:12px;vertical-align:1px}
+.rooms{margin:18px -6px 18px;border:1px solid var(--line);border-radius:8px;padding:12px 12px 14px;background:var(--field)}
+.rooms p{margin:0;font-family:var(--serif);font-weight:600;font-size:18px}
+.rooms a{color:var(--ink);font-style:italic;font-size:15px}
+.rooms .none{color:var(--muted);font-family:var(--mono);font-weight:400;font-size:16px}
+.rooms small{color:var(--muted);font-size:13.5px}
+details{margin:auto -20px 0;padding:14px 34px 0;border-top:1px solid var(--muted)}
+summary{list-style:none;cursor:pointer;font-family:var(--serif);font-weight:700;font-size:19px;min-height:32px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"--> ";font-family:var(--mono)}
+details[open] summary::before{content:"<-- "}
+table.week{width:100%;border-collapse:collapse;margin-top:6px;font-size:15px}
+table.week td{padding:4px 0;border-bottom:1px dotted var(--hair)}
+table.week td:last-child{text-align:right;white-space:nowrap}
+table.week tr.today td{color:var(--open)}
+.report{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0 4px;font-size:15px}
+.report span{width:100%;color:var(--muted)}
+.report button{background:transparent;border:1px solid var(--line);border-radius:6px;padding:4px 10px;min-height:36px;font-size:14px;cursor:pointer}
+.report button:hover{border-color:var(--ink)}
+.thanks{color:var(--open);width:100%}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:48px 0}
+footer{border-top:1px solid var(--line);padding-block:18px 36px;font-size:14px;color:var(--muted)}
+footer p{margin:0 0 8px;max-width:90ch}
+footer a{color:var(--ink)}
+
+@media (max-width:900px){.controls{grid-template-columns:1fr}.summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){
+  .when{text-align:left;flex-direction:row-reverse;justify-content:flex-end}.when svg{width:44px}
+  .chip,#sort{font-size:16px;padding:6px 14px;min-height:44px}
+  .sum span{font-size:15px}
+  .card{padding:16px 12px 14px}.status,.card h2,.where,.body{padding-inline:6px}
+  details{margin-inline:-12px;padding-inline:18px}
+}
+@media (prefers-reduced-motion:no-preference){.fill{transition:width .4s ease}}
+</style>
+</head>
+<body>
+<header class="wrap top">
+  <div>
+    <h1>lib-ing...</h1>
+    <div class="sub">at columbia university</div>
+  </div>
+  <div class="when">
+    <div><div id="dateline">&nbsp;</div><div id="clock">new york time: …</div></div>
+    <svg viewBox="0 0 64 48" aria-hidden="true"><path d="M6 36 L4 12 L18 24 L32 6 L46 24 L60 12 L58 36 Z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><circle cx="4" cy="11" r="3" fill="currentColor"/><circle cx="32" cy="5" r="3" fill="currentColor"/><circle cx="60" cy="11" r="3" fill="currentColor"/><rect x="6" y="40" width="52" height="4" rx="1" fill="currentColor"/></svg>
+  </div>
+</header>
+
+<section class="wrap controls" aria-label="search and filters">
+  <div class="find">
+    <input type="search" id="q" placeholder="search libraries:" aria-label="search libraries">
+    <div class="chips">
+      <button class="chip" id="f-open" aria-pressed="false">open now</button>
+      <button class="chip" id="f-quiet" aria-pressed="false">not busy</button>
+      <button class="chip" id="f-food" aria-pressed="false">food/drinks</button>
+      <button class="chip" id="f-late" aria-pressed="false">open late</button>
+      <button class="chip" id="f-watch" aria-pressed="false">my libraries</button>
+      <select id="sort" aria-label="sort by">
+        <option value="status">sort: open first</option>
+        <option value="busy">sort: least busy</option>
+        <option value="seats">sort: most seats</option>
+        <option value="rooms">sort: rooms free</option>
+        <option value="name">sort: a to z</option>
+      </select>
+    </div>
+  </div>
+  <div class="summary" id="summary"></div>
+</section>
+
+<main class="wrap">
+  <div class="alerts" id="alerts" aria-live="polite"></div>
+  <p class="help" id="help"></p>
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer class="wrap">
+  <p>hours come from the official columbia libraries hours page (checked nov 20, 2026). busyness, seats, noise, temperature and study room availability are sample numbers for now, so treat them as a demo. your reports and the libraries you follow are saved only on your own device.</p>
+  <p>not affiliated with columbia university. hours change during breaks and finals, so check <a href="https://hours.library.columbia.edu" target="_blank" rel="noopener">hours.library.columbia.edu</a> before you go.</p>
+</footer>
+
+<script>
+{
+const WK = (o,c)=>[o,c];
+const LIBS = [
+  {id:"butler", name:"Butler Library", where:"South Lawn, Morningside",
+   hours:[[0,24],[0,24],[0,24],[0,24],[0,24],[0,24],[0,24]], note24:"Building open 24/7 with CUID",
+   food:"some", foodNote:"Covered drinks are fine. Eat only in designated spots, like the lounge areas near the entrance.",
+   outlets:"Many", vibe:"Silent upstairs, chattier in 209", seats:1200, base:.75, temp:69},
+  {id:"lehman", name:"Lehman Social Sciences", where:"International Affairs Bldg, 3rd floor",
+   hours:[null,WK(9,19),WK(9,19),WK(9,19),WK(9,19),WK(9,19),null],
+   food:"some", foodNote:"Covered drinks OK. Food in designated areas only.",
+   outlets:"Some", vibe:"Quiet, long tables", seats:350, base:.55, temp:71},
+  {id:"avery", name:"Avery Architectural & Fine Arts", where:"Avery Hall",
+   hours:[WK(12,19),WK(9,21),WK(9,21),WK(9,21),WK(9,21),WK(9,21),WK(12,19)],
+   food:"no", foodNote:"Rare and fragile collections: no food. Water in a closed bottle only.",
+   outlets:"Some", vibe:"Very quiet, beautiful reading room", seats:250, base:.5, temp:68},
+  {id:"barnard", name:"Barnard Library (Milstein Center)", where:"Milstein Center, Barnard",
+   hours:[WK(9,24),WK(8,24),WK(8,24),WK(8,24),WK(8,24),WK(8,24),WK(9,24)],
+   food:"yes", foodNote:"Snacks and covered drinks are generally fine in most study areas.",
+   outlets:"Many", vibe:"Bright, modern, mix of quiet and group", seats:500, base:.65, temp:70},
+  {id:"sel", name:"Science & Engineering Library", where:"Northwest Corner Bldg",
+   hours:[WK(10,23),WK(9,23),WK(9,23),WK(9,23),WK(9,23),WK(9,23),WK(10,23)],
+   food:"some", foodNote:"Covered drinks OK. Light snacks in designated areas.",
+   outlets:"Many", vibe:"Quiet, big windows", seats:300, base:.6, temp:72},
+  {id:"business", name:"Business & Economics Library", where:"Uris Hall",
+   hours:[null,WK(9,19),WK(9,19),WK(9,19),WK(9,19),WK(9,19),null],
+   food:"some", foodNote:"Covered drinks OK. Food in designated areas only.",
+   outlets:"Some", vibe:"Quiet, smaller", seats:150, base:.45, temp:71},
+  {id:"math", name:"Mathematics Library", where:"Mathematics Hall",
+   hours:[null,WK(9,19),WK(9,19),WK(9,19),WK(9,19),WK(9,19),null],
+   food:"some", foodNote:"Covered drinks OK. No meals.",
+   outlets:"Few", vibe:"Tiny and very quiet", seats:60, base:.4, temp:73},
+  {id:"law", name:"Li Lu Law Library", where:"Jerome Greene Hall",
+   hours:[WK(10,20),WK(8,23),WK(8,23),WK(8,23),WK(8,23),WK(8,23),WK(10,20)],
+   food:"some", foodNote:"Covered drinks OK. Access may be limited to Law students at busy times.",
+   outlets:"Many", vibe:"Serious, quiet", seats:400, base:.6, temp:70},
+  {id:"music", name:"Music & Arts Library", where:"Dodge Hall, 7th floor", estimated:true,
+   hours:[null,WK(9,18),WK(9,18),WK(9,18),WK(9,18),WK(9,17),null],
+   food:"no", foodNote:"No food. Closed bottles only.",
+   outlets:"Few", vibe:"Small and quiet", seats:50, base:.3, temp:70},
+  {id:"starr", name:"C.V. Starr East Asian Library", where:"Kent Hall", estimated:true,
+   hours:[null,WK(9,18),WK(9,18),WK(9,18),WK(9,18),WK(9,17),null],
+   food:"no", foodNote:"No food. Closed bottles only.",
+   outlets:"Some", vibe:"Calm, historic reading room", seats:120, base:.35, temp:69},
+];
+const DAYS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const DLONG=["sunday","monday","tuesday","wednesday","thursday","friday","saturday"];
+
+// ---- Time in New York ---------------------------------------------------
+const PIN=null; // e.g. {day:4,t:22+34/60,date:"thursday, december 3, 2026"} freezes the clock for a demo
+function nyNow(){
+  if(PIN) return {day:PIN.day,t:PIN.t};
+  const p=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",weekday:"short",hour:"numeric",minute:"numeric",hour12:false}).formatToParts(new Date());
+  const get=t=>p.find(x=>x.type===t).value;
+  let h=+get("hour"); if(h===24)h=0;
+  return {day:DAYS.indexOf(get("weekday")), t:h+(+get("minute"))/60};
+}
+function fmt(t){ if(t===24||t===0) return "midnight"; const h=Math.floor(t), m=Math.round((t-h)*60); const ap=h<12?"am":"pm"; const hh=((h+11)%12)+1; return hh+(m?":"+String(m).padStart(2,"0"):"")+" "+ap; }
+function range(r){ if(!r) return "closed"; if(r[0]===0&&r[1]===24) return "open 24 hours"; return fmt(r[0])+" – "+fmt(r[1]); }
+
+function status(lib,now){
+  const r=lib.hours[now.day];
+  if(r && now.t>=r[0] && now.t<r[1]){
+    if(r[1]===24 && r[0]===0) return {state:"open",label:"open 24h"};
+    const left=r[1]-now.t;
+    if(left<=1) return {state:"soon",label:"closes "+fmt(r[1])};
+    return {state:"open",label:"open until "+fmt(r[1])};
+  }
+  // find next opening
+  for(let i=0;i<8;i++){
+    const d=(now.day+i)%7, rr=lib.hours[d];
+    if(rr && (i>0 || now.t<rr[0])) return {state:"closed",label:"closed · opens "+(i===0?"":i===1?"tomorrow ":DAYS[d].toLowerCase()+" ")+fmt(rr[0])};
+  }
+  return {state:"closed",label:"closed"};
+}
+
+// ---- Sample "live" numbers (demo only) ----------------------------------
+// Busyness follows a daily curve (peaks mid-afternoon), nudged by each library's base level and by local reports.
+function loadReports(){ try{ return JSON.parse(localStorage.getItem("libReports")||"{}"); }catch(e){ return {}; } }
+function saveReports(r){ try{ localStorage.setItem("libReports",JSON.stringify(r)); }catch(e){} }
+let reports=loadReports();
+
+function sample(lib,now,st){
+  if(st.state==="closed") return {busy:0,seats:0,temp:lib.temp-2,noise:"—"};
+  const curve=Math.max(.1, Math.exp(-Math.pow((now.t-15)/4.5,2)) + (now.t>20?.25:0));
+  const wiggle=(Math.sin(lib.seats*now.t)+1)*.05;
+  let busy=Math.min(.98, Math.max(.05, lib.base*curve*1.15 + wiggle));
+  const rep=reports[lib.id];
+  if(rep && Date.now()-rep.at<2*3600e3) busy=rep.level;
+  const temp=Math.round(lib.temp + busy*3);
+  const noise=busy>.75?"buzzy":busy>.45?"low hum":"silent";
+  return {busy, seats:Math.round(lib.seats*(1-busy)), temp, noise, reported:!!(rep && Date.now()-rep.at<2*3600e3)};
+}
+function busyWord(b){ return b>=.8?"packed":b>=.6?"busy":b>=.35?"some room":"not busy"; }
+function busyColor(b){ return b>=.8?"var(--closed)":b>=.6?"var(--warn)":"var(--open)"; }
+
+// ---- Render -------------------------------------------------------------
+// ---- study rooms ----------------------------------------------------------
+// book: real booking pages (checked dec 3, 2026). count: sample number of rooms.
+const ROOMS={
+  butler:{book:"https://seats.library.columbia.edu/reserve/spaces/butler-group-study",count:10},
+  lehman:{book:"https://seats.library.columbia.edu/reserve/spaces/lehman-group-study",count:6},
+  sel:{book:"https://seats.library.columbia.edu/reserve/spaces/science-engineering-group-study",count:5},
+  business:{book:"https://seats.library.columbia.edu/reserve/spaces/business-group-study",count:4},
+  barnard:{book:"https://library.barnard.edu/spaces/studying-collaboration",count:8},
+  law:{book:"https://finance-admin.law.columbia.edu/content/student-study-and-conference-room-policies",count:6,note:"law students only"},
+};
+// sample availability: free rooms per hour block, steady for a given library, day and hour
+function roomsFree(id,day,h,count){
+  const peak=Math.exp(-(((h-15)/4)**2));
+  const n=Math.sin((id.length*7+day*13+h*3.7))*.5+.5;
+  return Math.max(0,Math.min(count,Math.round(count*(1-peak*.85)-n*2)));
+}
+function roomInfo(l,now,st){
+  const R=ROOMS[l.id]; if(!R) return null;
+  const h=Math.floor(now.t), r=l.hours[now.day];
+  const slots=[];
+  for(let i=0;i<6;i++){
+    const hh=h+i, open=r && hh>=r[0] && hh<r[1];
+    slots.push({h:hh,free:open?roomsFree(l.id,now.day,hh%24,R.count):0,open});
+  }
+  const nowFree=st.state==="closed"?0:slots[0].free;
+  const next=slots.slice(1).find(x=>x.open&&x.free>0);
+  return {...R,nowFree,slots,next};
+}
+
+// ---- watched libraries + alerts -----------------------------------------
+function loadJSON(k,d){ try{ return JSON.parse(localStorage.getItem(k)||"null")??d; }catch(e){ return d; } }
+function saveJSON(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+let watched=new Set(loadJSON("libWatch",[]));
+let alerts=[];
+let last={};
+function canNotify(){ try{ return "Notification" in window; }catch(e){ return false; } }
+function pushAlert(text){
+  const t=fmt(Math.floor(nyNow().t*60)/60);
+  alerts.unshift({text,t}); alerts=alerts.slice(0,5); drawAlerts();
+  try{ if(canNotify() && Notification.permission==="granted") new Notification("lib-ing",{body:text}); }catch(e){}
+}
+function drawAlerts(){
+  document.getElementById("alerts").innerHTML=alerts.map((a,i)=>`<div class="alert"><span>${a.text}</span><time>${a.t}</time><button data-dismiss="${i}" aria-label="dismiss">dismiss</button></div>`).join("");
+}
+function checkAlerts(rows){
+  for(const {l,st,s,rm} of rows){
+    const cur={state:st.state,busyLow:st.state!=="closed"&&s.busy<.6,room:!!(rm&&rm.nowFree>0)};
+    const prev=last[l.id]; last[l.id]=cur;
+    if(!prev||!watched.has(l.id)) continue;
+    const n=l.name.toLowerCase();
+    if(prev.state==="closed"&&cur.state!=="closed") pushAlert(`${n} just opened.`);
+    else if(prev.state==="open"&&cur.state==="soon") pushAlert(`${n} ${st.label}.`);
+    else if(prev.state!=="closed"&&cur.state==="closed") pushAlert(`${n} is now closed.`);
+    if(!prev.busyLow&&cur.busyLow) pushAlert(`${n} isn't busy anymore.`);
+    if(!prev.room&&cur.room) pushAlert(`a study room just opened up at ${n}.`);
+  }
+}
+
+
+// ---- card wording -------------------------------------------------------
+const EXTRA={
+  butler:{short:"butler",vibe:"silent upstairs and stacks levels, chattier first floor",food:"covered drinks ok; food in designated areas"},
+  lehman:{short:"lehman social sciences",vibe:"quiet, with long tables",food:"covered drinks ok; food in designated areas"},
+  avery:{short:"avery architectural & fine arts lib.",vibe:"very quiet, beautiful reading room",food:"no food; closed water bottles only"},
+  barnard:{short:"barnard lib.",vibe:"bright, modern, mix of quiet and group study areas",food:"snacks and covered drinks generally ok"},
+  sel:{short:"science & engineering lib.",vibe:"quiet, with big windows",food:"covered drinks ok; light snacks in designated areas"},
+  business:{short:"business & economics lib.",vibe:"quiet and on the smaller side",food:"covered drinks ok; food in designated areas"},
+  math:{short:"mathematics lib.",vibe:"tiny and very quiet",food:"covered drinks ok; no meals"},
+  law:{short:"li lu law lib.",vibe:"serious, quiet; access may be limited when busy",food:"covered drinks ok"},
+  music:{short:"music & arts lib.",vibe:"small and quiet",food:"no food; closed bottles only"},
+  starr:{short:"c.v. starr east asian lib.",vibe:"calm, historic reading room",food:"no food; closed bottles only"},
+};
+function busyText(b){ return b>=.8?"very busy":b>=.6?"busy":b>=.35?"moderate":"not busy"; }
+function esc(x){ return String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+function drawHelp(){
+  const el=document.getElementById("help");
+  if(!watched.size){ el.innerHTML="tap \"notify\" on a library to get an alert here when it opens, is about to close, stops being busy, or has a study room free up."; return; }
+  let extra="";
+  try{ if(canNotify() && Notification.permission==="default") extra=` <button id="perm">also show desktop notifications</button>`; }catch(e){}
+  el.innerHTML=`following ${watched.size} ${watched.size===1?"library":"libraries"}. alerts show here while this page is open.${extra}`;
+}
+
+// ---- render -------------------------------------------------------------
+const F={open:false,quiet:false,food:false,late:false,watch:false};
+function render(){
+  const now=nyNow();
+  document.getElementById("clock").textContent="new york time: "+fmt(Math.floor(now.t*60)/60);
+  document.getElementById("dateline").textContent=PIN?PIN.date:new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",weekday:"long",month:"long",day:"numeric",year:"numeric"}).format(new Date()).toLowerCase();
+  const q=document.getElementById("q").value.trim().toLowerCase();
+  const sort=document.getElementById("sort").value;
+  let rows=LIBS.map(l=>{const st=status(l,now);return {l,st,s:sample(l,now,st),rm:roomInfo(l,now,st)};});
+  checkAlerts(rows); drawHelp();
+
+  const openRows=rows.filter(r=>r.st.state!=="closed");
+  const quietest=openRows.slice().sort((a,b)=>a.s.busy-b.s.busy)[0];
+  document.getElementById("summary").innerHTML=
+    `<div class="sum"><b>${openRows.length}/${LIBS.length}</b><span>libraries open now</span></div>`+
+    `<div class="sum"><b>${quietest?esc(quietest.l.name.replace(/ \(.*\)/,"").toLowerCase()):"none open"}</b><span>quietest open spot</span></div>`;
+
+  rows=rows.filter(r=>{
+    if(q && !(r.l.name+" "+r.l.where+" "+EXTRA[r.l.id].short).toLowerCase().includes(q)) return false;
+    if(F.open && r.st.state==="closed") return false;
+    if(F.quiet && (r.st.state==="closed"||r.s.busy>=.6)) return false;
+    if(F.food && r.l.food==="no") return false;
+    if(F.watch && !watched.has(r.l.id)) return false;
+    if(F.late){ const h=r.l.hours[now.day]; if(!h||h[1]<23) return false; }
+    return true;
+  });
+  const rank={open:0,soon:1,closed:2};
+  rows.sort((a,b)=> sort==="name"?EXTRA[a.l.id].short.localeCompare(EXTRA[b.l.id].short)
+    : sort==="busy"?(rank[a.st.state]===2)-(rank[b.st.state]===2)||a.s.busy-b.s.busy
+    : sort==="seats"?b.s.seats-a.s.seats
+    : sort==="rooms"?((b.rm?b.rm.nowFree:-1)-(a.rm?a.rm.nowFree:-1))
+    : rank[a.st.state]-rank[b.st.state]||a.s.busy-b.s.busy);
+  rows.sort((a,b)=>watched.has(b.l.id)-watched.has(a.l.id));
+
+  const grid=document.getElementById("grid");
+  if(!rows.length){ grid.innerHTML=`<div class="empty">no libraries match those filters. try turning one off.</div>`; return; }
+  grid.innerHTML=rows.map(({l,st,s,rm})=>{
+    const x=EXTRA[l.id], on=watched.has(l.id), closed=st.state==="closed";
+    const allDay=l.hours[now.day]&&l.hours[now.day][0]===0&&l.hours[now.day][1]===24;
+    const stCls=allDay?"allday":st.state;
+    const label=closed?st.label.replace("closed · ","closed. "):st.label;
+    const todayTxt=allDay?"open 24/7":"today: "+range(l.hours[now.day]).replace("–","-");
+    const week=DAYS.map((d,i)=>`<tr class="${i===now.day?"today":""}"><td>${d.toLowerCase()}</td><td>${range(l.hours[i])}</td></tr>`).join("");
+    const rooms=!rm?`<div class="rooms"><p class="none">no bookable study rooms here</p></div>`
+      :`<div class="rooms"><p>study rooms: ${closed?"closed now":rm.nowFree+" of "+rm.count+" available now"}</p>
+         ${!closed&&!rm.nowFree&&rm.next?`<small>next free room around ${fmt(rm.next.h%24)}</small><br>`:""}
+         <a href="${rm.book}" target="_blank" rel="noopener">book a study room</a>${rm.note?` <small>(${rm.note})</small>`:""}</div>`;
+    return `<article class="card${on?" watched":""}">
+      <div class="status"><span class="st ${stCls}">${label}</span><button class="watch" data-watch="${l.id}" aria-pressed="${on}">${on?"✓ notifying":"notify"}</button></div>
+      <h2>${esc(x.short)}</h2>
+      <div class="where">${esc(l.where.toLowerCase())}</div>
+      <div class="body">
+        <div class="today">${todayTxt}${l.estimated?" (est.)":""}</div>
+        <div class="meter"><span>${closed?"closed":busyText(s.busy)}</span>
+          <div class="track" role="img" aria-label="busyness ${Math.round(s.busy*100)} percent"><div class="fill" style="width:${Math.round(s.busy*100)}%"></div></div></div>
+        <div class="stats">
+          <div class="stat"><div class="k">seats free</div><div class="v">${closed?"—":"~"+s.seats}</div></div>
+          <div class="stat"><div class="k">noise</div><div class="v">${s.noise.toLowerCase()}</div></div>
+        </div>
+        <p class="vibe">${esc(x.vibe)}</p>
+        <ul class="facts"><li>outlets: ${l.outlets.toLowerCase()}</li><li>${esc(x.food)}</li><li>temp: ${closed?"—":s.temp+"˚f"}</li></ul>
+        ${rooms}
+      </div>
+      <details><summary>weekly hours</summary><table class="week">${week}</table>
+        ${closed?"":`<div class="report" data-id="${l.id}"><span>how busy is it right now?</span><button data-l=".2">not busy</button><button data-l=".5">moderate</button><button data-l=".7">busy</button><button data-l=".9">very busy</button></div>`}
+      </details>
+    </article>`;
+  }).join("");
+}
+
+// ---- events -------------------------------------------------------------
+document.getElementById("grid").addEventListener("click",e=>{
+  const w=e.target.closest("[data-watch]");
+  if(w){ const id=w.dataset.watch; if(watched.has(id)) watched.delete(id); else watched.add(id); saveJSON("libWatch",[...watched]); render(); return; }
+  const b=e.target.closest(".report button"); if(!b) return;
+  const id=b.parentElement.dataset.id;
+  reports[id]={level:+b.dataset.l,at:Date.now()}; saveReports(reports);
+  render();
+  const box=document.querySelector(`.report[data-id="${id}"]`);
+  if(box){ box.closest("details").open=true; box.insertAdjacentHTML("beforeend",`<span class="thanks">thanks! saved on this device.</span>`); }
+});
+for(const k of Object.keys(F)){
+  const el=document.getElementById("f-"+k);
+  el.addEventListener("click",()=>{F[k]=!F[k];el.setAttribute("aria-pressed",F[k]);render();});
+}
+document.getElementById("alerts").addEventListener("click",e=>{const b=e.target.closest("[data-dismiss]"); if(!b) return; alerts.splice(+b.dataset.dismiss,1); drawAlerts();});
+document.getElementById("help").addEventListener("click",async e=>{
+  if(!e.target.closest("#perm")) return;
+  const h=document.getElementById("help");
+  try{ const r=await Notification.requestPermission(); h.insertAdjacentHTML("beforeend",r==="granted"?" desktop notifications are on.":" desktop notifications are blocked, so alerts will show on this page only."); }
+  catch(err){ h.insertAdjacentHTML("beforeend"," this browser can't show desktop notifications here."); }
+});
+document.getElementById("q").addEventListener("input",render);
+document.getElementById("sort").addEventListener("change",render);
+render(); setInterval(render,30000);
+}
+</script>
+</body>
+</html>
