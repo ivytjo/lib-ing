@@ -154,7 +154,13 @@ table.week tr.today td{color:var(--open)}
 .feedback .done{color:var(--open);margin-top:calc(10*var(--u))}
 @media (max-width:640px){.feedback form{grid-template-columns:1fr}}
 footer{border-top:1px solid var(--line);padding-block:18px 36px;font-size:calc(16*var(--t));color:var(--muted)}
-footer p{margin:0 0 8px;max-width:110ch}
+footer{text-align:center}
+footer p{margin:0 auto 8px;max-width:110ch}
+footer details.about{margin:0 auto 10px;padding:0;border:0;max-width:110ch}
+footer details.about summary{justify-content:center;font-family:var(--mono);font-weight:400;color:var(--muted);font-size:calc(18*var(--t))}
+footer details.about summary:hover{color:var(--ink)}
+footer details.about p{margin-top:8px}
+footer .sign{color:var(--ink);margin-top:14px}
 footer a{color:var(--ink)}
 
 @media (max-width:1100px){:root{--u:.75px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.find{grid-column:1/-1}.chips{flex-wrap:wrap}.sum{padding-block:14px}}
@@ -226,8 +232,9 @@ footer a{color:var(--ink)}
 </section>
 
 <footer class="wrap">
-  <p>the library list comes from library.columbia.edu/libraries.html, and hours come from hours.library.columbia.edu (week of nov 29 - dec 5, 2026). study room counts come from the libraries' booking systems and refresh about every 15 minutes. busyness and noise are estimates, not live counts: they follow the time of day and the point in the semester (midterms, finals, breaks), shaped by student write-ups in the spectator, bwog, the barnard bulletin and her campus, a student-written library ranking, an r/columbia thread, columbia news, and teachers college library visitor counts. where a library has bookable rooms, how many are booked right now nudges the estimate a little. noise, outlet and temperature notes come from the same sources. if you tap "how busy is it right now?" on a card, your report replaces the estimate on your device for 2 hours. your reports and the libraries you follow are saved only on your own device.</p>
+  <details class="about"><summary>about the data</summary><p>the library list comes from library.columbia.edu/libraries.html, and hours come from hours.library.columbia.edu (week of nov 29 - dec 5, 2026). study room counts come from the libraries' booking systems and refresh about every 15 minutes. busyness and noise are estimates, not live counts: they follow the time of day and the point in the semester (midterms, finals, breaks), shaped by student write-ups in the spectator, bwog, the barnard bulletin and her campus, a student-written library ranking, an r/columbia thread, columbia news, and teachers college library visitor counts. where a library has bookable rooms, how many are booked right now nudges the estimate a little. noise, outlet and temperature notes come from the same sources. if you tap "how busy is it right now?" on a card, your report replaces the estimate on your device for 2 hours. your reports and the libraries you follow are saved only on your own device.</p></details>
   <p>not affiliated with columbia university. hours change during breaks and finals, so check <a href="https://hours.library.columbia.edu" target="_blank" rel="noopener">hours.library.columbia.edu</a> before you go.</p>
+  <p class="sign">lib-ing with love - ivy tjoeng</p>
 </footer>
 
 <script>
