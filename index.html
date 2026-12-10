@@ -140,6 +140,8 @@ table.week tr.today td{color:var(--open)}
 .links a{color:var(--ink)}
 .thanks{color:var(--open);width:100%}
 .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:48px 0}
+.showclosed{grid-column:1/-1;justify-self:center;background:transparent;border:1px solid var(--line);border-radius:calc(10*var(--u));height:calc(56*var(--u));min-height:40px;padding:0 calc(28*var(--u));font-size:calc(24*var(--t));color:var(--ink);cursor:pointer}
+.showclosed:hover{border-color:var(--ink)}
 footer{border-top:1px solid var(--line);padding-block:18px 36px;font-size:calc(16*var(--t));color:var(--muted)}
 footer p{margin:0 0 8px;max-width:110ch}
 footer a{color:var(--ink)}
@@ -551,6 +553,7 @@ function drawHelp(){
 
 // ---- render -------------------------------------------------------------
 const OPEN=new Set();
+let showClosed=false;
 const F={open:false,quiet:false,food:false,late:false,group:false};
 function render(){
   const now=nyNow();
@@ -586,7 +589,11 @@ function render(){
 
   const grid=document.getElementById("grid");
   if(!rows.length){ grid.innerHTML=`<div class="empty">no libraries match those filters. try turning one off.</div>`; return; }
-  grid.innerHTML=rows.map(({l,st,s,rm})=>{
+  // closed libraries go last and stay tucked away until someone asks for them
+  const openShown=rows.filter(r=>r.st.state!=="closed"), closedShown=rows.filter(r=>r.st.state==="closed");
+  const toggle=closedShown.length?`<button type="button" class="showclosed" id="showclosed" aria-expanded="${showClosed}">${showClosed?"hide":"show"} ${closedShown.length} closed ${closedShown.length===1?"library":"libraries"}</button>`:"";
+  const none=openShown.length?"":`<div class="empty">no open libraries match right now.</div>`;
+  const cards=openShown.concat(showClosed?closedShown:[]).map(({l,st,s,rm})=>{
     const x=EXTRA[l.id], E=EST[l.id]||{}, on=watched.has(l.id), closed=st.state==="closed";
     const allDay=l.hours[now.day]&&l.hours[now.day][0]===0&&l.hours[now.day][1]===24;
     const stCls=allDay?"allday":st.state;
@@ -620,7 +627,9 @@ function render(){
         ${closed?"":`<div class="report" data-id="${l.id}"><span>how busy is it right now?</span><button data-l=".2">not busy</button><button data-l=".5">moderate</button><button data-l=".7">busy</button><button data-l=".9">very busy</button></div>`}
       </details>
     </article>`;
-  }).join("");
+  });
+  cards.splice(openShown.length,0,toggle);
+  grid.innerHTML=none+cards.join("");
 }
 
 // ---- libee: "which library should i go to?" ------------------------------
@@ -730,10 +739,10 @@ document.getElementById("libee").addEventListener("click",e=>{
   if(e.target.closest("[data-libee-close]")){ showLibee(""); document.getElementById("askq").value=""; return; }
   const j=e.target.closest("[data-jump]"); if(!j) return;
   let card=document.getElementById("card-"+j.dataset.jump);
-  if(!card){ // hidden by a filter or search: clear them so the card shows
+  if(!card){ // hidden by a filter, search or the closed list: clear them so the card shows
     document.getElementById("q").value="";
     for(const k of Object.keys(F)){ F[k]=false; document.getElementById("f-"+k).setAttribute("aria-pressed","false"); }
-    render(); card=document.getElementById("card-"+j.dataset.jump);
+    showClosed=true; render(); card=document.getElementById("card-"+j.dataset.jump);
   }
   if(card){ card.scrollIntoView({behavior:"smooth",block:"center"}); card.classList.add("flash"); setTimeout(()=>card.classList.remove("flash"),1600); }
 });
@@ -742,6 +751,7 @@ document.getElementById("libee").addEventListener("click",e=>{
 // remember which sections are open, since the cards are redrawn every 30 seconds
 document.getElementById("grid").addEventListener("toggle",e=>{ const k=e.target.dataset&&e.target.dataset.k; if(k){ if(e.target.open) OPEN.add(k); else OPEN.delete(k); } },true);
 document.getElementById("grid").addEventListener("click",e=>{
+  if(e.target.closest("#showclosed")){ showClosed=!showClosed; render(); return; }
   const w=e.target.closest("[data-watch]");
   if(w){ const id=w.dataset.watch; if(watched.has(id)) watched.delete(id); else watched.add(id); saveJSON("libWatch",[...watched]); render(); return; }
   const b=e.target.closest(".report button"); if(!b) return;
