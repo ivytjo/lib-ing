@@ -48,8 +48,9 @@ h1{font-family:var(--serif);font-weight:700;font-size:calc(66*var(--t));line-hei
 #sort{-webkit-appearance:none;appearance:none;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f2f2f2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4'/%3E%3C/svg%3E") no-repeat calc(16*var(--u)) center/calc(26*var(--t));border-radius:calc(4*var(--u));flex:1 1 0;padding:0 calc(20*var(--u)) 0 calc(54*var(--u))}
 #sort option{background:var(--bg)}
 .summary{display:contents}
-.sum{border:1px solid var(--line);border-radius:calc(8*var(--u));display:grid;align-content:center;justify-items:center;text-align:center;gap:calc(12*var(--u));padding:0 calc(12*var(--u))}
+.sum{border:1px solid var(--line);border-radius:calc(8*var(--u));display:grid;align-content:center;justify-items:center;text-align:center;gap:calc(12*var(--u));padding:calc(14*var(--u)) calc(16*var(--u))}
 .sum b{font-family:var(--serif);font-weight:700;font-size:calc(42*var(--t));line-height:1.05;letter-spacing:.02em}
+.sum b.name{font-size:calc(28*var(--t));line-height:1.15;text-wrap:balance;padding-inline:calc(14*var(--u))}
 .sum span{color:var(--muted);font-size:calc(24*var(--t));letter-spacing:.03em}
 
 /* alerts */
@@ -176,7 +177,7 @@ footer a{color:var(--ink)}
 </main>
 
 <footer class="wrap">
-  <p>the library list comes from library.columbia.edu/libraries.html, and hours come from hours.library.columbia.edu (week of nov 29 - dec 5, 2026). study room links go to the real booking pages, which show live open times. busyness, seats, noise and temperature are sample numbers for now, so treat them as a demo. your reports and the libraries you follow are saved only on your own device.</p>
+  <p>the library list comes from library.columbia.edu/libraries.html, and hours come from hours.library.columbia.edu (week of nov 29 - dec 5, 2026). study room links go to the real booking pages, which show live open times. busyness, seats free and noise are estimates, not live counts: they follow the time of day and the point in the semester (midterms, finals, breaks), shaped by student write-ups in bwog, the barnard bulletin and her campus, columbia news, and teachers college library visitor counts. noise, outlet and temperature notes come from the same sources. seat totals are rough guesses. if you tap "how busy is it right now?" on a card, your report replaces the estimate on your device for 2 hours. your reports and the libraries you follow are saved only on your own device.</p>
   <p>not affiliated with columbia university. hours change during breaks and finals, so check <a href="https://hours.library.columbia.edu" target="_blank" rel="noopener">hours.library.columbia.edu</a> before you go.</p>
 </footer>
 
@@ -190,72 +191,72 @@ footer a{color:var(--ink)}
 const LIBS = [
   {id:"butler", name:"Butler Library", short:"butler", where:"535 W 114th St, Morningside",
    hours:[[0,24],[0,24],[0,24],[0,24],[0,24],[0,24],[0,24]],
-   vibe:"silent upstairs and stacks levels, chattier first floor", food:"covered drinks ok; food in designated areas", outlets:"many",
-   page:"https://library.columbia.edu/libraries/butler.html", hoursPage:"https://hours.library.columbia.edu/locations/butler-24", seats:1200, base:.75, temp:69},
+   vibe:"grand wood-paneled reading rooms, the 24-hour default", food:"covered drinks ok; food in designated areas", outlets:"many",
+   page:"https://library.columbia.edu/libraries/butler.html", hoursPage:"https://hours.library.columbia.edu/locations/butler-24", seats:1200},
   {id:"barnard", name:"Barnard Library (Milstein Center)", short:"barnard lib.", where:"Milstein Center, 3009 Broadway",
    hours:[[10,24],[8,24],[8,24],[8,24],[8,24],[8,24],[9,24]],
    vibe:"bright, modern, mix of quiet and group study areas", food:"snacks and covered drinks generally ok", outlets:"many",
-   page:"https://library.barnard.edu", hoursPage:"https://hours.library.columbia.edu/locations/barnard", seats:500, base:.65, temp:70},
+   page:"https://library.barnard.edu", hoursPage:"https://hours.library.columbia.edu/locations/barnard", seats:500},
   {id:"law", name:"Li Lu Law Library", short:"li lu law lib.", where:"Greene Hall, 435 W 116th St",
    hours:[[10,23],[8,24],[0,24],[0,24],[0,24],[0,24],[0,24]],
    vibe:"serious, quiet; access may be limited when busy", food:"covered drinks ok", outlets:"many",
-   page:"https://www.law.columbia.edu/library/", hoursPage:"https://hours.library.columbia.edu/locations/law", seats:400, base:.6, temp:70},
+   page:"https://www.law.columbia.edu/library/", hoursPage:"https://hours.library.columbia.edu/locations/law", seats:400},
   {id:"sel", name:"Science & Engineering Library", short:"science & engineering lib.", where:"Northwest Corner Building, 550 W 120th St",
    hours:[[11,27],[9,27],[9,27],[9,27],[9,27],[9,23],[10,23]],
    vibe:"quiet, with big windows", food:"covered drinks ok; light snacks in designated areas", outlets:"many",
-   page:"https://library.columbia.edu/libraries/science-engineering.html", hoursPage:"https://hours.library.columbia.edu/locations/science-engineering", seats:300, base:.6, temp:72},
+   page:"https://library.columbia.edu/libraries/science-engineering.html", hoursPage:"https://hours.library.columbia.edu/locations/science-engineering", seats:300},
   {id:"business", name:"Business & Economics Library in Uris", short:"business & economics lib.", where:"Uris Hall, 3022 Broadway",
    hours:[[11,22],[9,27],[9,27],[9,27],[9,27],[9,19],[10,18]],
-   vibe:"quiet and on the smaller side", food:"covered drinks ok; food in designated areas", outlets:"some",
-   page:"https://library.columbia.edu/libraries/business.html", hoursPage:"https://hours.library.columbia.edu/locations/business", seats:150, base:.45, temp:71},
+   vibe:"big ground floor of 4-person tables, plus glass study rooms", food:"covered drinks ok; food in designated areas", outlets:"some",
+   page:"https://library.columbia.edu/libraries/business.html", hoursPage:"https://hours.library.columbia.edu/locations/business", seats:150},
   {id:"lehman", name:"Lehman Social Sciences Library", short:"lehman social sciences", where:"International Affairs Building, 420 W 118th St",
    hours:[[11,22],[9,23],[9,23],[9,23],[9,23],[9,19],[10,18]],
    vibe:"quiet, with long tables", food:"covered drinks ok; food in designated areas", outlets:"some",
-   page:"https://library.columbia.edu/libraries/lehman.html", hoursPage:"https://hours.library.columbia.edu/locations/lehman", seats:350, base:.55, temp:71},
+   page:"https://library.columbia.edu/libraries/lehman.html", hoursPage:"https://hours.library.columbia.edu/locations/lehman", seats:350},
   {id:"avery", name:"Avery Architectural & Fine Arts Library", short:"avery architectural & fine arts lib.", where:"Avery Hall, 1172 Amsterdam Ave",
    hours:[[12,22],[9,23],[9,23],[9,23],[9,23],[9,21],[12,19]],
    vibe:"very quiet, beautiful reading room", food:"no food; closed water bottles only", outlets:"some",
-   page:"https://library.columbia.edu/libraries/avery.html", hoursPage:"https://hours.library.columbia.edu/locations/avery", seats:250, base:.5, temp:68},
+   page:"https://library.columbia.edu/libraries/avery.html", hoursPage:"https://hours.library.columbia.edu/locations/avery", seats:250},
   {id:"math", name:"Mathematics Library", short:"mathematics lib.", where:"Mathematics Hall, 2990 Broadway",
    hours:[[12,20],[9,23],[9,23],[9,23],[9,23],[9,19],[12,17]],
    vibe:"tiny and very quiet", food:"covered drinks ok; no meals", outlets:"few",
-   page:"https://library.columbia.edu/libraries/math.html", hoursPage:"https://hours.library.columbia.edu/locations/math", seats:60, base:.4, temp:73},
+   page:"https://library.columbia.edu/libraries/math.html", hoursPage:"https://hours.library.columbia.edu/locations/math", seats:60},
   {id:"tc", name:"Teachers College Library", short:"teachers college lib.", where:"525 W 120th St",
    hours:[[12,20],[9,22],[9,22],[9,22],[9,22],[9,17],[12,18]],
    vibe:"teachers college's library, an affiliate of columbia",
-   page:"https://library.tc.columbia.edu/", hoursPage:"https://hours.library.columbia.edu/locations/teachers-college", seats:300, base:.5, temp:70},
+   page:"https://library.tc.columbia.edu/", hoursPage:"https://hours.library.columbia.edu/locations/teachers-college", seats:300},
   {id:"burke", name:"The Burke Library at Union Theological Seminary", short:"burke lib.", where:"Union Theological Seminary, 3041 Broadway",
    hours:[[14,22],[9,22],[9,22],[9,22],[9,22],[9,17],[10,17]],
    vibe:"theology library at union theological seminary",
-   page:"https://library.columbia.edu/libraries/burke.html", hoursPage:"https://hours.library.columbia.edu/locations/burke", seats:120, base:.35, temp:69},
+   page:"https://library.columbia.edu/libraries/burke.html", hoursPage:"https://hours.library.columbia.edu/locations/burke", seats:120},
   {id:"socialwork", name:"Social Work Library", short:"social work lib.", where:"1255 Amsterdam Ave, 2nd floor",
    hours:[[12,20],[10,20],[10,21],[10,21],[10,21],[10,18],null],
    vibe:"school of social work's library",
-   page:"https://library.columbia.edu/libraries/social-work.html", hoursPage:"https://hours.library.columbia.edu/locations/social-work", seats:100, base:.4, temp:70},
+   page:"https://library.columbia.edu/libraries/social-work.html", hoursPage:"https://hours.library.columbia.edu/locations/social-work", seats:100},
   {id:"journalism", name:"Journalism Library", short:"journalism lib.", where:"Pulitzer Hall, 2950 Broadway",
    hours:[null,[10,17],[10,17],[10,17],[10,17],[10,17],null],
    vibe:"journalism school's library in pulitzer hall",
-   page:"https://library.columbia.edu/libraries/journalism.html", hoursPage:"https://hours.library.columbia.edu/locations/journalism", seats:50, base:.35, temp:70},
+   page:"https://library.columbia.edu/libraries/journalism.html", hoursPage:"https://hours.library.columbia.edu/locations/journalism", seats:50},
   {id:"music", name:"Music & Arts Library", short:"music & arts lib.", where:"Dodge Hall, 7th floor, 2960 Broadway",
    hours:[null,[9,17],[9,17],[9,17],[9,17],[9,17],null],
    vibe:"small and quiet", food:"no food; closed bottles only", outlets:"few",
-   page:"https://library.columbia.edu/libraries/music.html", hoursPage:"https://hours.library.columbia.edu/locations/music", seats:50, base:.3, temp:70},
+   page:"https://library.columbia.edu/libraries/music.html", hoursPage:"https://hours.library.columbia.edu/locations/music", seats:50},
   {id:"panbiz", name:"S. Steven Pan '88 Business Library", short:"pan business lib.", where:"Geffen Hall, 645 W 130th St, Manhattanville",
    hours:[null,[10,17],[10,17],[10,17],[10,17],null,null],
    vibe:"business school library on the manhattanville campus",
-   page:"https://library.columbia.edu/libraries/business-manhattanville.html", hoursPage:"https://hours.library.columbia.edu/locations/business-manhattanville", seats:120, base:.4, temp:70},
+   page:"https://library.columbia.edu/libraries/business-manhattanville.html", hoursPage:"https://hours.library.columbia.edu/locations/business-manhattanville", seats:120},
   {id:"health", name:"Health Sciences Library", short:"health sciences lib.", where:"701 W 168th St, Irving Medical Center",
    hours:[null,[9,17],[9,17],[9,17],[9,17],[9,17],null],
    vibe:"medical center campus library, uptown at 168th st",
-   page:"https://library.cumc.columbia.edu/", hoursPage:"https://hours.library.columbia.edu/locations/health-sciences", seats:300, base:.45, temp:70},
+   page:"https://library.cumc.columbia.edu/", hoursPage:"https://hours.library.columbia.edu/locations/health-sciences", seats:300},
   {id:"rbml", name:"Rare Book & Manuscript Library", short:"rare book & manuscript lib.", where:"Butler Library, 6th floor east",
    hours:[null,[10,16],[10,16],[10,16],[10,16],[10,16],null],
    vibe:"reading room for special collections, not a study space", noStudy:true, note:"by advance appointment only",
-   page:"https://library.columbia.edu/libraries/rbml.html", hoursPage:"https://hours.library.columbia.edu/locations/rbml", seats:20, base:.2, temp:68},
+   page:"https://library.columbia.edu/libraries/rbml.html", hoursPage:"https://hours.library.columbia.edu/locations/rbml", seats:20},
   {id:"starr", name:"C.V. Starr East Asian Library", short:"c.v. starr east asian lib.", where:"Kent Hall, 1140 Amsterdam Ave",
    hours:[null,null,null,null,null,null,null],
    vibe:"calm, historic reading room", note:"closed for upgrades; collections and services still available",
-   page:"https://library.columbia.edu/libraries/eastasian.html", hoursPage:"https://hours.library.columbia.edu/locations/eastasian", seats:120, base:.35, temp:69},
+   page:"https://library.columbia.edu/libraries/eastasian.html", hoursPage:"https://hours.library.columbia.edu/locations/eastasian", seats:120},
 ];
 const DAYS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 const DLONG=["sunday","monday","tuesday","wednesday","thursday","friday","saturday"];
@@ -293,22 +294,108 @@ function status(lib,now){
   return {state:"closed",label:"closed"};
 }
 
-// ---- Sample "live" numbers (demo only) ----------------------------------
-// Busyness follows a daily curve (peaks mid-afternoon), nudged by each library's base level and by local reports.
+// ---- Estimates from student reports ----------------------------------------
+// No library publishes live occupancy, so busyness is an estimate built from what students and
+// the libraries have written (gathered dec 2026):
+//   bwog library reviews (2017-18) and "crowd-free library studying" (2022), barnard bulletin
+//   "the big 7" (2023), her campus "underrated library spots", columbia news librarian
+//   interview (aug 2026), teachers college library fall 2023 report (gate counts: busiest
+//   mon-thu 2-5 pm, peak 4 pm monday), tc admissions blog (2023).
+// busy   = typical weekday-afternoon busyness in a normal week (0-1)
+// crunch = how much midterms/finals pile on (0 = not at all, 1 = fully)
+// noise  = 0 silent, 1 quiet, 2 low hum, 3 chatty
+const EST={
+  butler:{busy:.78,crunch:1,noise:1,noiseNote:"silent on floors 3 and up (5 and 6 are dead quiet); floor 2 allows talking",
+    outlets:"most seats in 209 have one (71 of 101); 2-seat tables usually don't",temp:"no consistent reports"},
+  barnard:{busy:.72,crunch:.9,noise:2,noiseNote:"social on floor 1, quieter going up; floors 3-4 are silent",
+    outlets:"plenty: every carrel, group tables and window chairs",temp:"students say it runs cold, bring a layer"},
+  law:{busy:.5,crunch:.7,noise:1,noiseNote:"main floor has foot traffic; floor 2 is very quiet",
+    outlets:"on most tables and carrels",temp:"no consistent reports"},
+  sel:{busy:.6,crunch:.9,noise:1,noiseNote:"floor 1 is open and collaborative; quieter upstairs",
+    outlets:"no consistent reports",temp:"no consistent reports"},
+  business:{busy:.6,crunch:.6,noise:3,noiseNote:"chatty: groups at the 4-person tables",
+    outlets:"no consistent reports",temp:"no consistent reports"},
+  lehman:{busy:.4,crunch:.35,noise:1,noiseNote:"quiet back reading room and private cubicles",
+    outlets:"hardly any, students say",temp:"no windows; dim in places"},
+  avery:{busy:.45,crunch:.3,noise:0,noiseNote:"ground floor quiet; lower level dead silent",
+    outlets:"no consistent reports",temp:"lower level feels cozy"},
+  math:{busy:.4,crunch:.3,noise:0,noiseNote:"very quiet main floor",
+    outlets:"no consistent reports",temp:"no consistent reports"},
+  tc:{busy:.6,crunch:.6,noise:1,noiseNote:"floors 1 and 3 quiet; floor 2 is semi-quiet and collaborative",
+    outlets:"no consistent reports",temp:"no consistent reports"},
+  burke:{busy:.25,crunch:.4,noise:0,noiseNote:"nearly empty and silent, no talking seats",
+    outlets:"no consistent reports",temp:"windows open if it gets stuffy"},
+  socialwork:{busy:.4,crunch:.5,noise:1,noiseNote:"quiet, lots of daylight",outlets:"no consistent reports",temp:"no consistent reports"},
+  journalism:{busy:.35,crunch:.3,noise:1,noiseNote:"tiny and secluded",outlets:"no consistent reports",temp:"no consistent reports"},
+  music:{busy:.3,crunch:.3,noise:0,noiseNote:"no talking seats; carrels are best for focus",
+    outlets:"about 2/3 of table seats, 1/2 of carrels",temp:"no consistent reports"},
+  panbiz:{busy:.45,crunch:.6,noise:2,noiseNote:"business school space; some group areas",outlets:"no consistent reports",temp:"no consistent reports"},
+  health:{busy:.5,crunch:.6,noise:1,noiseNote:"mostly quiet study",outlets:"no consistent reports",temp:"no consistent reports"},
+  rbml:{busy:.15,crunch:0,noise:0,noiseNote:"research reading room, silent",outlets:"no consistent reports",temp:"no consistent reports"},
+  starr:{busy:.5,crunch:.5,noise:1,noiseNote:"quiet, cozy lighting",outlets:"no consistent reports",temp:"no consistent reports"},
+};
+
+// ---- Where we are in the academic year ----------------------------------
+// fall 2026 dates are from the columbia college bulletin; spring 2027 dates are approximate
+// (based on columbia's usual pattern) until the registrar posts them.
+const SEASONS=[
+  ["2026-09-08","2026-10-04","early semester",.8],
+  ["2026-10-05","2026-10-30","midterms",1.2],
+  ["2026-10-31","2026-11-24","mid-semester",1],
+  ["2026-11-25","2026-11-29","thanksgiving break",.45],
+  ["2026-11-30","2026-12-14","last weeks of classes",1.25],
+  ["2026-12-15","2026-12-16","study days",1.45],
+  ["2026-12-17","2026-12-21","finals",1.5],
+  ["2026-12-22","2026-12-23","last finals",1.15],
+  ["2026-12-24","2027-01-18","winter break",.15],
+  ["2027-01-19","2027-02-21","early semester",.8],
+  ["2027-02-22","2027-03-12","midterms",1.2],
+  ["2027-03-13","2027-03-21","spring break",.3],
+  ["2027-03-22","2027-04-25","mid-semester",1],
+  ["2027-04-26","2027-05-04","last weeks of classes",1.25],
+  ["2027-05-05","2027-05-14","finals",1.5],
+  ["2027-05-15","2027-09-07","summer",.3],
+];
+function nyDate(){ return PIN&&PIN.ymd?PIN.ymd:new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York"}).format(new Date()); }
+function season(){
+  const d=nyDate();
+  for(const [a,b,name,f] of SEASONS) if(d>=a&&d<=b) return {name,f};
+  return {name:"",f:1};
+}
+
+// Share of a library's peak crowd by hour. Weekday shape follows the TC gate counts
+// (build through the morning, peak 2-5 pm, taper at night); butler fills on weekend
+// afternoons, and sunday evening is the pre-week crunch.
+const CURVES={
+  wk:[[0,.35],[2,.2],[4,.08],[7,.1],[9,.35],[11,.6],[13,.85],[14,1],[17,1],[19,.85],[21,.75],[23,.55],[24,.35]],
+  fri:[[0,.3],[2,.15],[4,.06],[7,.08],[9,.3],[11,.55],[13,.75],[15,.75],[17,.55],[19,.4],[21,.3],[24,.2]],
+  sat:[[0,.2],[2,.1],[4,.05],[9,.1],[11,.3],[13,.6],[14,.75],[17,.75],[19,.5],[21,.4],[24,.25]],
+  sun:[[0,.25],[2,.12],[4,.05],[9,.1],[11,.35],[13,.65],[15,.85],[21,.85],[23,.6],[24,.4]],
+};
+function curveAt(day,t){
+  const c=CURVES[day===5?"fri":day===6?"sat":day===0?"sun":"wk"];
+  for(let i=1;i<c.length;i++) if(t<=c[i][0]){ const [t0,v0]=c[i-1],[t1,v1]=c[i]; return v0+(v1-v0)*(t-t0)/(t1-t0); }
+  return c[c.length-1][1];
+}
+
 function loadReports(){ try{ return JSON.parse(localStorage.getItem("libReports")||"{}"); }catch(e){ return {}; } }
 function saveReports(r){ try{ localStorage.setItem("libReports",JSON.stringify(r)); }catch(e){} }
 let reports=loadReports();
 
+const NOISE=["silent","quiet","low hum","chatty"];
 function sample(lib,now,st){
-  if(st.state==="closed") return {busy:0,seats:0,temp:lib.temp-2,noise:"—"};
-  const curve=Math.max(.1, Math.exp(-Math.pow((now.t-15)/4.5,2)) + (now.t>20?.25:0));
-  const wiggle=(Math.sin(lib.seats*now.t)+1)*.05;
-  let busy=Math.min(.98, Math.max(.05, lib.base*curve*1.15 + wiggle));
-  const rep=reports[lib.id];
-  if(rep && Date.now()-rep.at<2*3600e3) busy=rep.level;
-  const temp=Math.round(lib.temp + busy*3);
-  const noise=busy>.75?"buzzy":busy>.45?"low hum":"silent";
-  return {busy, seats:Math.round(lib.seats*(1-busy)), temp, noise, reported:!!(rep && Date.now()-rep.at<2*3600e3)};
+  const E=EST[lib.id]||{busy:.4,crunch:.5,noise:1};
+  if(st.state==="closed") return {busy:0,seats:0,noise:"—"};
+  const S=season();
+  // crunch periods only lift the libraries students actually crowd into; breaks empty everyone
+  const sf=S.f>1?1+(S.f-1)*E.crunch:S.f;
+  let curve=curveAt(now.day,now.t);
+  if(S.f>=1.25 && (now.t>=20||now.t<3)) curve=Math.min(1,curve*1.3); // finals nights run late
+  let busy=Math.min(.97,Math.max(.03,E.busy*curve*sf));
+  const rep=reports[lib.id], reported=!!(rep && Date.now()-rep.at<2*3600e3);
+  if(reported) busy=rep.level;
+  const lvl=Math.max(0,Math.min(3,E.noise+(busy>=.8?1:0)-(busy<.2?1:0)));
+  return {busy, seats:Math.round(lib.seats*(1-busy)), noise:NOISE[lvl], reported};
 }
 function busyWord(b){ return b>=.8?"packed":b>=.6?"busy":b>=.35?"some room":"not busy"; }
 function busyColor(b){ return b>=.8?"var(--closed)":b>=.6?"var(--warn)":"var(--open)"; }
@@ -394,7 +481,7 @@ const F={open:false,quiet:false,food:false,late:false};
 function render(){
   const now=nyNow();
   document.getElementById("clock").textContent="new york time: "+fmt(Math.floor(now.t*60)/60);
-  document.getElementById("dateline").textContent=PIN?PIN.date:new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",weekday:"long",month:"long",day:"numeric",year:"numeric"}).format(new Date()).toLowerCase();
+  document.getElementById("dateline").textContent=PIN?PIN.date:new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",weekday:"long",month:"long",day:"numeric",year:"numeric"}).format(new Date()).toLowerCase()+(season().name?" · "+season().name:"");
   const q=document.getElementById("q").value.trim().toLowerCase();
   const sort=document.getElementById("sort").value;
   let rows=LIBS.map(l=>{const st=status(l,now);return {l,st,s:sample(l,now,st),rm:roomInfo(l)};});
@@ -404,7 +491,7 @@ function render(){
   const quietest=openRows.filter(r=>!r.l.noStudy).sort((a,b)=>a.s.busy-b.s.busy)[0];
   document.getElementById("summary").innerHTML=
     `<div class="sum"><b>${openRows.length}/${LIBS.length}</b><span>libraries open now</span></div>`+
-    `<div class="sum"><b>${quietest?esc(quietest.l.name.replace(/ \(.*\)/,"").toLowerCase()):"none open"}</b><span>quietest open spot</span></div>`;
+    `<div class="sum"><b class="name">${quietest?esc(quietest.l.name.replace(/ \(.*\)/,"").toLowerCase()):"none open"}</b><span>quietest open spot</span></div>`;
 
   rows=rows.filter(r=>{
     if(q && !(r.l.name+" "+r.l.where+" "+EXTRA[r.l.id].short).toLowerCase().includes(q)) return false;
@@ -426,7 +513,7 @@ function render(){
   const grid=document.getElementById("grid");
   if(!rows.length){ grid.innerHTML=`<div class="empty">no libraries match those filters. try turning one off.</div>`; return; }
   grid.innerHTML=rows.map(({l,st,s,rm})=>{
-    const x=EXTRA[l.id], on=watched.has(l.id), closed=st.state==="closed";
+    const x=EXTRA[l.id], E=EST[l.id]||{}, on=watched.has(l.id), closed=st.state==="closed";
     const allDay=l.hours[now.day]&&l.hours[now.day][0]===0&&l.hours[now.day][1]===24;
     const stCls=allDay?"allday":st.state;
     const label=closed?st.label.replace("closed · ","closed. "):st.label;
@@ -448,7 +535,7 @@ function render(){
           <div class="stat"><div class="k">noise</div><div class="v">${s.noise.toLowerCase()}</div></div>
         </div>
         <p class="vibe">${esc(x.vibe)}</p>
-        <ul class="facts">${l.note?`<li>${esc(l.note)}</li>`:""}${l.outlets?`<li>outlets: ${l.outlets}</li>`:""}<li>${l.food?esc(l.food):"food rules: check posted signs"}</li><li>temp: ${closed?"—":s.temp+"˚f"}</li></ul>
+        <ul class="facts">${l.note?`<li>${esc(l.note)}</li>`:""}${E.noiseNote?`<li>noise: ${esc(E.noiseNote)}</li>`:""}<li>outlets: ${esc(E.outlets||l.outlets||"no consistent reports")}</li><li>${l.food?esc(l.food):"food rules: check posted signs"}</li><li>temp: ${esc(E.temp||"no consistent reports")}</li></ul>
         ${rooms}
       </div>
       <details><summary>weekly hours</summary><table class="week">${week}</table>
