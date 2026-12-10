@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>lib-ing</title>
-<link rel="icon" type="image/png" href="favicon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon.png?v=crown2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=crown2">
 <meta name="description" content="which columbia and barnard libraries are open right now, how busy they are, and where to book a study room.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -42,10 +42,10 @@ h1{font-family:var(--serif);font-weight:700;font-size:calc(66*var(--t));line-hei
 .find{display:grid;gap:calc(15*var(--u));align-content:start}
 #q{width:100%;background:var(--field);border:1px solid var(--line);border-radius:calc(4*var(--u));padding:0 calc(18*var(--u));height:calc(68*var(--u));font-size:calc(24*var(--t));letter-spacing:.03em}
 #q::placeholder{color:var(--muted)}
-.chips{display:flex;gap:calc(11*var(--u))}
-.chip,#sort{background:transparent;border:1px solid var(--line);border-radius:calc(10*var(--u));height:calc(50*var(--u));padding:0 calc(22*var(--u));font-size:calc(24*var(--t));letter-spacing:.03em;cursor:pointer;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:calc(11*var(--u))}
+.chip,#sort{background:transparent;border:1px solid var(--line);border-radius:calc(10*var(--u));height:calc(50*var(--u));padding:0 calc(16*var(--u));font-size:calc(24*var(--t));letter-spacing:.03em;cursor:pointer;white-space:nowrap}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-#sort{-webkit-appearance:none;appearance:none;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f2f2f2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4'/%3E%3C/svg%3E") no-repeat calc(16*var(--u)) center/calc(26*var(--t));border-radius:calc(4*var(--u));flex:1 1 0;padding:0 calc(20*var(--u)) 0 calc(54*var(--u))}
+#sort{-webkit-appearance:none;appearance:none;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f2f2f2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4'/%3E%3C/svg%3E") no-repeat calc(16*var(--u)) center/calc(26*var(--t));border-radius:calc(4*var(--u));flex:1 0 auto;min-width:calc(210*var(--u));padding:0 calc(20*var(--u)) 0 calc(54*var(--u))}
 #sort option{background:var(--bg)}
 .summary{display:contents}
 .sum{border:1px solid var(--line);border-radius:calc(8*var(--u));display:grid;align-content:center;justify-items:center;text-align:center;gap:calc(12*var(--u));padding:calc(14*var(--u)) calc(16*var(--u))}
@@ -161,6 +161,7 @@ footer a{color:var(--ink)}
       <button class="chip" id="f-quiet" aria-pressed="false">not busy</button>
       <button class="chip" id="f-food" aria-pressed="false">food/drinks</button>
       <button class="chip" id="f-late" aria-pressed="false">open late</button>
+      <button class="chip" id="f-group" aria-pressed="false">group study</button>
       <select id="sort" aria-label="sort by">
         <option value="status">open first</option>
         <option value="busy">least busy</option>
@@ -387,30 +388,34 @@ let reports=loadReports();
 // a few things worth knowing, per library (paraphrased from the sources above, plus the
 // spectator's "we spent an hour in five of columbia's favorite libraries" (feb 2026), a
 // student-written ranking of campus libraries, and an r/columbia "best libraries" thread)
+// key: the most important, differentiating points, always shown (before food)
+// more: extra detail, tucked behind "more details"
+// group: good for group work (talking areas or bookable group rooms open to most students)
 const DETAILS={
-  butler:["only library open 24/7","wien reading room: a charger at every desk, natural light, total silence",
-    "stacks: dim, windowless, spotty wifi, easy to get lost in","first-floor rooms are for group work and talking","back rooms with printers are quiet; the room by the café isn't",
-    "seats are scarce midday; midnight to 10 am is easiest"],
-  barnard:["green swivel chairs by the big windows look out on futter field","cubicles by the zine library are almost always taken",
-    "seats run out at peak hours, so it may not be worth crossing broadway"],
-  law:["access is limited for students outside the law school","upper level is bright; lower level gets little daylight","no bathrooms on the second floor"],
-  sel:["first floor: high ceilings, lots of daylight, booths good for a nap","second floor is near silent; a student favorite for quiet solo work",
-    "few outlets near the big tables","sundays are calm; weekdays and finals fill up"],
-  business:["loud and lively, best for group projects","people are generally open to sharing tables","study rooms book in 2-hour blocks and can be extended",
-    "one of the few libraries that allows food; chef mike's is next door"],
-  lehman:["plenty of seating, so you rarely fight for a spot","good for studying alone; quietest in the back among the stacks",
-    "computer lab with dual-monitor pcs","no natural light and spotty cell service","second entrance on amsterdam at 118th"],
-  avery:["first-floor reading room is silent and hard to find a seat in","basement is more modern and relaxed",
-    "drinks only in spill-proof containers"],
-  math:["small, dim and a bit dated, but very quiet","window seats are the best ones"],
-  tc:["huge and often mostly empty","separate quiet and talking floors","standing desks and treadmill desks",
-    "open to all columbia students, though many don't know it"],
-  burke:["third-floor reading room is ornate and silent","few columbia students know they can use it","rarely crowded, even during finals"],
-  socialwork:["small and clean, with lots of daylight"],
-  journalism:["tiny, with only a handful of seats"],
-  music:["7th floor of dodge hall, with views over campus","underused; no id scan at the door"],
-  panbiz:["business school buildings are hard to get into for other students","a single room with a few computers"],
-  starr:["small and packed when open"],
+  butler:{group:true,key:["only library open 24/7","seats are scarce midday; midnight to 10 am is easiest"],
+    more:["wien reading room: a charger at every desk, natural light, total silence","stacks: dim, windowless, spotty wifi, easy to get lost in",
+      "first-floor rooms are for group work and talking","back rooms with printers are quiet; the room by the café isn't"]},
+  barnard:{group:true,key:["seats run out at peak hours, so it may not be worth crossing broadway"],
+    more:["green swivel chairs by the big windows look out on futter field","cubicles by the zine library are almost always taken"]},
+  law:{key:["access is limited for students outside the law school"],
+    more:["upper level is bright; lower level gets little daylight","no bathrooms on the second floor"]},
+  sel:{group:true,key:["second floor is near silent; a student favorite for quiet solo work"],
+    more:["first floor: high ceilings, lots of daylight, booths good for a nap","few outlets near the big tables","sundays are calm; weekdays and finals fill up"]},
+  business:{group:true,key:["loud and lively, best for group projects","one of the few libraries that allows food; chef mike's is next door"],
+    more:["people are generally open to sharing tables","study rooms book in 2-hour blocks and can be extended"]},
+  lehman:{group:true,key:["plenty of seating, so you rarely fight for a spot"],
+    more:["good for studying alone; quietest in the back among the stacks","computer lab with dual-monitor pcs","no natural light and spotty cell service","second entrance on amsterdam at 118th"]},
+  avery:{key:["first-floor reading room is silent and hard to find a seat in"],
+    more:["basement is more modern and relaxed","drinks only in spill-proof containers"]},
+  math:{key:["small, dim and a bit dated, but very quiet"],more:["window seats are the best ones"]},
+  tc:{group:true,key:["huge and often mostly empty","open to all columbia students, though many don't know it"],
+    more:["separate quiet and talking floors","standing desks and treadmill desks"]},
+  burke:{key:["rarely crowded, even during finals","few columbia students know they can use it"],more:["third-floor reading room is ornate and silent"]},
+  socialwork:{group:true,key:["small and clean, with lots of daylight"]},
+  journalism:{key:["tiny, with only a handful of seats"]},
+  music:{key:["underused; no id scan at the door"],more:["7th floor of dodge hall, with views over campus"]},
+  panbiz:{key:["business school buildings are hard to get into for other students"],more:["a single room with a few computers"]},
+  starr:{key:["small and packed when open"]},
 };
 
 // cafés inside the library or its building (tc admissions blog 2023, bwog 2017-18, spectator 2026)
@@ -526,7 +531,7 @@ function drawHelp(){
 
 // ---- render -------------------------------------------------------------
 const OPEN=new Set();
-const F={open:false,quiet:false,food:false,late:false};
+const F={open:false,quiet:false,food:false,late:false,group:false};
 function render(){
   const now=nyNow();
   document.getElementById("clock").textContent="new york time: "+fmt(Math.floor(now.t*60)/60);
@@ -548,6 +553,7 @@ function render(){
     if(F.quiet && (r.st.state==="closed"||r.s.busy>=.6)) return false;
     if(F.food && r.l.food==="no") return false;
     if(F.watch && !watched.has(r.l.id)) return false;
+    if(F.group && !(DETAILS[r.l.id]||{}).group) return false;
     if(F.late){ const h=r.l.hours[now.day]; if(!h||h[1]<23) return false; }
     return true;
   });
@@ -585,8 +591,8 @@ function render(){
             .map(([k,v])=>`<div class="stat"><div class="k">${k}</div><div class="v${v?"":" na"}">${v||"no data"}</div></div>`).join("")}
         </div>
         <p class="vibe">${esc(x.vibe)}</p>
-        <ul class="facts">${l.note?`<li>${esc(l.note)}</li>`:""}<li>${l.food?esc(l.food):"food rules: check posted signs"}</li>${CAFE[l.id]?`<li>café: ${esc(CAFE[l.id])}</li>`:""}</ul>
-        ${DETAILS[l.id]?`<details class="more" data-k="more-${l.id}"${OPEN.has("more-"+l.id)?" open":""}><summary>more details</summary><ul class="facts">${DETAILS[l.id].map(d=>`<li>${esc(d)}</li>`).join("")}</ul></details>`:""}
+        <ul class="facts">${l.note?`<li>${esc(l.note)}</li>`:""}${((DETAILS[l.id]||{}).key||[]).map(d=>`<li>${esc(d)}</li>`).join("")}<li>${l.food?esc(l.food):"food rules: check posted signs"}</li>${CAFE[l.id]?`<li>café: ${esc(CAFE[l.id])}</li>`:""}</ul>
+        ${((DETAILS[l.id]||{}).more||[]).length?`<details class="more" data-k="more-${l.id}"${OPEN.has("more-"+l.id)?" open":""}><summary>more details</summary><ul class="facts">${DETAILS[l.id].more.map(d=>`<li>${esc(d)}</li>`).join("")}</ul></details>`:""}
         ${rooms}
       </div>
       <details data-k="hours-${l.id}"${OPEN.has("hours-"+l.id)?" open":""}><summary>weekly hours</summary><table class="week">${week}</table>
