@@ -85,11 +85,12 @@ h1{font-family:var(--serif);font-weight:700;font-size:calc(66*var(--t));line-hei
 .meter{display:grid;grid-template-columns:auto 1fr;gap:calc(34*var(--u));align-items:center;font-size:calc(24*var(--t));letter-spacing:.02em;margin-top:calc(4*var(--u))}
 .track{height:calc(9*var(--u));border-radius:99px;background:var(--track);overflow:hidden}
 .fill{height:100%;background:var(--bar);border-radius:99px}
-.stats{display:grid;grid-template-columns:1fr;margin-top:calc(12*var(--u));border-top:1px solid var(--muted);border-bottom:1px solid var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:calc(12*var(--u));border-top:1px solid var(--muted);border-bottom:1px solid var(--muted)}
 .stat{text-align:center;padding:calc(6*var(--u)) 6px calc(8*var(--u))}
 .stat+.stat{border-left:1px solid var(--muted)}
 .stat .k{font-size:calc(24*var(--t));color:var(--muted);letter-spacing:.03em}
-.stat .v{font-size:calc(24*var(--t));letter-spacing:.03em;white-space:nowrap}
+.stat .v{font-size:calc(24*var(--t));letter-spacing:.03em;line-height:1.2}
+.stat .v.na{color:var(--muted)}
 .vibe{font-family:var(--serif);font-weight:600;font-size:calc(24*var(--t));line-height:1.3;margin:calc(10*var(--u)) 0 calc(2*var(--u))}
 .facts{list-style:none;margin:0;padding:0 0 0 calc(6*var(--u));font-size:calc(24*var(--t));line-height:1.65;letter-spacing:.02em}
 .facts li::before{content:"▪ ";font-size:.75em;vertical-align:.1em}
@@ -100,7 +101,7 @@ h1{font-family:var(--serif);font-weight:700;font-size:calc(66*var(--t));line-hei
 .rooms p b.full{color:var(--grey)}
 .rooms small{display:block;margin:calc(2*var(--u)) 0 calc(4*var(--u))}
 .rooms .none{color:var(--muted);font-family:var(--mono);font-weight:400;font-size:calc(24*var(--t))}
-.rooms small{color:var(--muted);font-size:calc(15*var(--t))}
+.rooms small{color:var(--muted);font-size:calc(22*var(--t))}
 details{margin:auto 0 0;padding:calc(14*var(--u)) calc(16*var(--u)) 0;border-top:1px solid var(--muted)}
 summary{list-style:none;cursor:pointer;font-family:var(--serif);font-weight:700;font-size:calc(24*var(--t));line-height:1.2}
 summary::-webkit-details-marker{display:none}
@@ -379,6 +380,20 @@ function loadReports(){ try{ return JSON.parse(localStorage.getItem("libReports"
 function saveReports(r){ try{ localStorage.setItem("libReports",JSON.stringify(r)); }catch(e){} }
 let reports=loadReports();
 
+// one- or two-word versions of the notes above, for the stats row on each card
+const SHORT={
+  butler:{temp:"varies",out:"many"}, barnard:{temp:"cold",out:"plenty"}, law:{out:"most seats"},
+  lehman:{out:"few"}, avery:{temp:"cozy"}, burke:{temp:"can be stuffy"}, music:{out:"most seats"},
+};
+function foodShort(f){
+  if(!f) return "check signs";
+  if(/^no food/.test(f)) return "no food";
+  if(/^snacks/.test(f)) return "snacks ok";
+  if(/light snacks/.test(f)) return "light snacks";
+  if(/food in designated/.test(f)) return "some areas";
+  return "drinks only";
+}
+
 const NOISE=["silent","quiet","low hum","chatty"];
 function sample(lib,now,st){
   const E=EST[lib.id]||{busy:.4,crunch:.5,noise:1};
@@ -528,6 +543,8 @@ function render(){
           <div class="track" role="img" aria-label="busyness ${Math.round(s.busy*100)} percent"><div class="fill" style="width:${Math.round(s.busy*100)}%"></div></div></div>
         <div class="stats">
           <div class="stat"><div class="k">noise</div><div class="v">${s.noise.toLowerCase()}</div></div>
+          ${[["food",foodShort(l.food)],["temp",(SHORT[l.id]||{}).temp],["outlets",(SHORT[l.id]||{}).out]]
+            .map(([k,v])=>`<div class="stat"><div class="k">${k}</div><div class="v${v?"":" na"}">${v||"no data"}</div></div>`).join("")}
         </div>
         <p class="vibe">${esc(x.vibe)}</p>
         <ul class="facts">${l.note?`<li>${esc(l.note)}</li>`:""}${E.noiseNote?`<li>noise: ${esc(E.noiseNote)}</li>`:""}<li>outlets: ${esc(E.outlets||l.outlets||"no consistent reports")}</li><li>${l.food?esc(l.food):"food rules: check posted signs"}</li><li>temp: ${esc(E.temp||"no consistent reports")}</li></ul>
