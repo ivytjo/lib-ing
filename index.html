@@ -42,6 +42,8 @@ h1{font-family:var(--serif);font-weight:700;font-size:calc(66*var(--t));line-hei
 .find{display:grid;gap:calc(15*var(--u));align-content:start}
 .searches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(13*var(--u))}
 #ask{margin:0}
+.fblink{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.fblink:hover{color:var(--open)}
 #q,#askq{width:100%;background:var(--field);border:1px solid var(--line);border-radius:calc(4*var(--u));padding:0 calc(18*var(--u));height:calc(68*var(--u));font-size:calc(24*var(--t));letter-spacing:.03em}
 #q::placeholder,#askq::placeholder{color:var(--muted)}
 #askq{border-color:var(--open)}
@@ -93,8 +95,8 @@ h1{font-family:var(--serif);font-weight:700;font-size:calc(66*var(--t));line-hei
 .watch[aria-pressed="true"]{color:var(--open)}
 .watch[aria-pressed="true"] svg path{fill:currentColor}
 .status{padding-right:calc(44*var(--u))}
-.card h2{font-family:var(--serif);font-weight:600;font-size:calc(38*var(--t));line-height:1.12;margin:calc(2*var(--u)) 0 calc(4*var(--u));letter-spacing:.045em;text-wrap:balance}
-.where{color:var(--muted);font-size:calc(24*var(--t));line-height:1.25;letter-spacing:.03em;padding-bottom:calc(12*var(--u));border-bottom:1px solid var(--muted)}
+.card h2{font-family:var(--serif);font-weight:600;font-size:calc(38*var(--t));line-height:1.12;margin:calc(2*var(--u)) 0 calc(12*var(--u));letter-spacing:.045em;text-wrap:balance}
+.where{color:var(--muted);font-size:calc(20*var(--t));line-height:1.25;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-bottom:calc(12*var(--u));border-bottom:1px solid var(--muted)}
 .body{padding:0 calc(16*var(--u))}
 .today{margin-top:calc(12*var(--u));font-size:calc(24*var(--t));letter-spacing:.02em}
 .meter{display:grid;grid-template-columns:auto 1fr;gap:calc(34*var(--u));align-items:center;font-size:calc(24*var(--t));letter-spacing:.02em;margin-top:calc(4*var(--u))}
@@ -160,7 +162,7 @@ footer details.about{margin:0 auto 10px;padding:0;border:0;max-width:110ch}
 footer details.about summary{justify-content:center;font-family:var(--mono);font-weight:400;color:var(--muted);font-size:calc(18*var(--t))}
 footer details.about summary:hover{color:var(--ink)}
 footer details.about p{margin-top:8px}
-footer .sign{color:var(--ink);margin-top:14px}
+footer .sign{color:var(--ink);margin-top:14px;font-size:calc(21*var(--t))}
 footer a{color:var(--ink)}
 
 @media (max-width:1100px){:root{--u:.75px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.find{grid-column:1/-1}.chips{flex-wrap:wrap}.sum{padding-block:14px}}
@@ -171,6 +173,7 @@ footer a{color:var(--ink)}
   .top{flex-direction:column}.when{text-align:left;flex-direction:row-reverse;justify-content:flex-end;font-size:12.5px;gap:12px}.when img{width:44px;margin-top:0}
   .grid{grid-template-columns:1fr}.status .st{white-space:normal}
   .searches{grid-template-columns:1fr}
+  .where{white-space:normal}
   .chip,#sort{height:44px}#sort{flex:1 1 100%}
 }
 @media (prefers-reduced-motion:no-preference){.fill{transition:width .4s ease}}
@@ -183,7 +186,7 @@ footer a{color:var(--ink)}
     <div class="sub">at columbia university</div>
   </div>
   <div class="when">
-    <div><div id="dateline">&nbsp;</div><div id="clock">new york time: …</div></div>
+    <div><div id="dateline">&nbsp;</div><div id="clock">new york time: …</div><a class="fblink" id="fblink" href="#feedback" hidden>feedback &amp; feature ideas →</a></div>
     <img src="crown.png" alt="" width="379" height="296">
   </div>
 </header>
@@ -796,6 +799,7 @@ document.getElementById("libee").addEventListener("click",e=>{
 const FEEDBACK={form:"", entry:""}; // form: the id in .../forms/d/e/<id>/viewform; entry: e.g. "entry.123456789"
 if(FEEDBACK.form&&FEEDBACK.entry){
   document.getElementById("feedback").hidden=false;
+  document.getElementById("fblink").hidden=false;
   document.getElementById("fbform").addEventListener("submit",e=>{
     e.preventDefault();
     const t=document.getElementById("fbtext"), b=document.getElementById("fbsend"), text=t.value.trim();
