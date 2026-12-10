@@ -18,7 +18,7 @@
    LAYOUT: sized from the reference design at 1946px wide: every measure is N * --u, so proportions hold at any desktop width. */
 :root{color-scheme:dark;
   --u:clamp(.6px, calc(100vw / 1946), 1.2px);
-  --t:calc(var(--u) * .75); /* text scale: lower to shrink all type */
+  --t:calc(var(--u) * .8); /* text scale: lower to shrink all type */
   --bg:#1b1b1b; --card:#222; --field:#2a2a2a; --ink:#f2f2f2; --muted:#a6a6a6; --line:#5a5a5a; --hair:#3d3d3d;
   --open:#8fb4ff; --soon:#4f8dff; --grey:#c9c9c9; --bar:#e6e6e6; --track:#555;
   --mono:"Courier Prime", "Courier New", Courier, ui-monospace, monospace;
@@ -88,7 +88,7 @@ h1{font-family:var(--serif);font-weight:700;font-size:calc(66*var(--t));line-hei
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:calc(12*var(--u));border-top:1px solid var(--muted);border-bottom:1px solid var(--muted)}
 .stat{text-align:center;padding:calc(6*var(--u)) 6px calc(8*var(--u))}
 .stat+.stat{border-left:1px solid var(--muted)}
-.stat .k{font-size:calc(24*var(--t));color:var(--muted);letter-spacing:.03em}
+.stat .k{font-size:calc(20*var(--t));color:var(--muted);letter-spacing:.03em}
 .stat .v{font-size:calc(24*var(--t));letter-spacing:.03em;line-height:1.2}
 .stat .v.na{color:var(--muted)}
 .vibe{font-family:var(--serif);font-weight:600;font-size:calc(24*var(--t));line-height:1.3;margin:calc(10*var(--u)) 0 calc(2*var(--u))}
