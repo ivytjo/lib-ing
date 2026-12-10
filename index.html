@@ -198,7 +198,6 @@ footer a{color:var(--ink)}
       <form id="ask" role="search"><input type="search" id="askq" placeholder="ask libee:" aria-label="ask libee which library fits what you need" autocomplete="off"></form>
     </div>
     <div class="chips">
-      <button class="chip" id="f-open" aria-pressed="false">open now</button>
       <button class="chip" id="f-quiet" aria-pressed="false">not busy</button>
       <button class="chip" id="f-food" aria-pressed="false">food/drinks</button>
       <button class="chip" id="f-late" aria-pressed="false">open late</button>
@@ -587,7 +586,7 @@ function drawHelp(){
 // ---- render -------------------------------------------------------------
 const OPEN=new Set();
 let showClosed=false;
-const F={open:false,quiet:false,food:false,late:false,group:false};
+const F={quiet:false,food:false,late:false,group:false};
 function render(){
   const now=nyNow();
   document.getElementById("clock").textContent="new york time: "+fmt(Math.floor(now.t*60)/60);
@@ -605,7 +604,6 @@ function render(){
 
   rows=rows.filter(r=>{
     if(q && !(r.l.name+" "+r.l.where+" "+EXTRA[r.l.id].short).toLowerCase().includes(q)) return false;
-    if(F.open && r.st.state==="closed") return false;
     if(F.quiet && (r.st.state==="closed"||r.s.busy>=.6)) return false;
     if(F.food && r.l.food==="no") return false;
     if(F.watch && !watched.has(r.l.id)) return false;
