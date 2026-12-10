@@ -96,7 +96,7 @@ h1{font-family:var(--serif);font-weight:700;font-size:calc(66*var(--t));line-hei
 .watch[aria-pressed="true"] svg path{fill:currentColor}
 .status{padding-right:calc(44*var(--u))}
 .card h2{font-family:var(--serif);font-weight:600;font-size:calc(38*var(--t));line-height:1.12;margin:calc(2*var(--u)) 0 calc(12*var(--u));letter-spacing:.045em;text-wrap:balance}
-.where{color:var(--muted);font-size:calc(20*var(--t));line-height:1.25;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-bottom:calc(12*var(--u));border-bottom:1px solid var(--muted)}
+.where{color:var(--muted);font-size:calc(20*var(--t));line-height:1.25;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .body{padding:0 calc(16*var(--u))}
 .today{margin-top:calc(12*var(--u));font-size:calc(24*var(--t));letter-spacing:.02em}
 .meter{display:grid;grid-template-columns:auto 1fr;gap:calc(34*var(--u));align-items:center;font-size:calc(24*var(--t));letter-spacing:.02em;margin-top:calc(4*var(--u))}
@@ -108,7 +108,7 @@ h1{font-family:var(--serif);font-weight:700;font-size:calc(66*var(--t));line-hei
 .stat .k{font-size:calc(20*var(--t));color:var(--muted);letter-spacing:.03em}
 .stat .v{font-size:calc(24*var(--t));letter-spacing:.03em;line-height:1.2}
 .stat .v.na{color:var(--muted)}
-.vibe{font-family:var(--serif);font-weight:500;font-size:calc(24*var(--t));line-height:1.4;margin:calc(10*var(--u)) 0 calc(2*var(--u))}
+.vibe{font-family:var(--serif);font-weight:500;font-size:calc(24*var(--t));line-height:1.4;margin:calc(8*var(--u)) 0 0;padding-bottom:calc(12*var(--u));border-bottom:1px solid var(--muted)}
 .facts{list-style:none;margin:0;padding:0 0 0 calc(6*var(--u));font-size:calc(24*var(--t));line-height:1.75;letter-spacing:.02em}
 .facts li::before{content:"▪ ";font-size:.75em;vertical-align:.1em}
 .rooms{margin:calc(10*var(--u)) calc(-6*var(--u)) calc(16*var(--u));border:1px solid var(--line);border-radius:calc(10*var(--u));padding:calc(12*var(--u)) calc(12*var(--u)) calc(14*var(--u));background:var(--field)}
@@ -654,6 +654,7 @@ function render(){
       <div class="status"><span class="st ${stCls}">${label}</span><button class="watch" data-watch="${l.id}" aria-pressed="${on}" aria-label="${on?"remove bookmark":"bookmark for alerts"}" title="${on?"bookmarked: you'll get alerts":"bookmark for alerts"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></button></div>
       <h2>${esc(x.short)}</h2>
       <div class="where">${esc(l.where.toLowerCase())}</div>
+      <p class="vibe">${esc(x.vibe)}</p>
       <div class="body">
         <div class="today">${todayTxt}${l.estimated?" (est.)":""}</div>
         <div class="meter"><span>${closed?"closed":busyText(s.busy)}</span>
@@ -663,7 +664,6 @@ function render(){
           ${[["temp",(SHORT[l.id]||{}).temp],["outlets",(SHORT[l.id]||{}).out]]
             .map(([k,v])=>`<div class="stat"><div class="k">${k}</div><div class="v${v?"":" na"}">${v||"no data"}</div></div>`).join("")}
         </div>
-        <p class="vibe">${esc(x.vibe)}</p>
         <ul class="facts">${l.note?`<li>${esc(l.note)}</li>`:""}${((DETAILS[l.id]||{}).key||[]).map(d=>`<li>${esc(d)}</li>`).join("")}<li>${l.food?esc(l.food):"food rules: check posted signs"}</li>${CAFE[l.id]?`<li>café: ${esc(CAFE[l.id])}</li>`:""}</ul>
         ${((DETAILS[l.id]||{}).more||[]).length?`<details class="more" data-k="more-${l.id}"${OPEN.has("more-"+l.id)?" open":""}><summary>more details</summary><ul class="facts">${DETAILS[l.id].more.map(d=>`<li>${esc(d)}</li>`).join("")}</ul></details>`:""}
         ${rooms}
