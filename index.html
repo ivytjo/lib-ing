@@ -108,6 +108,10 @@ summary::-webkit-details-marker{display:none}
 summary{display:flex;align-items:center;gap:calc(10*var(--u))}
 summary::before{content:"";flex:none;width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h15M13 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h15M13 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .2s ease}
 details[open] summary::before{transform:rotate(90deg)}
+details.more{margin:calc(6*var(--u)) 0 0;padding:0;border:0}
+details.more summary{font-family:var(--mono);font-weight:400;color:var(--muted);font-size:calc(22*var(--t))}
+details.more summary:hover{color:var(--ink)}
+details.more .facts{margin-top:calc(4*var(--u))}
 table.week{width:100%;border-collapse:collapse;margin-top:6px;font-size:calc(24*var(--t))}
 table.week td{padding:3px 0;border-bottom:1px dotted var(--hair)}
 table.week td:last-child{text-align:right;white-space:nowrap}
@@ -388,10 +392,10 @@ const DETAILS={
     "stacks: dim, windowless, spotty wifi, easy to get lost in","first-floor rooms are for group work and talking","back rooms with printers are quiet; the room by the café isn't",
     "seats are scarce midday; midnight to 10 am is easiest"],
   barnard:["green swivel chairs by the big windows look out on futter field","cubicles by the zine library are almost always taken",
-    "sushi and poke for sale inside, plus coffee on the ground floor","seats run out at peak hours, so it may not be worth crossing broadway"],
+    "seats run out at peak hours, so it may not be worth crossing broadway"],
   law:["access is limited for students outside the law school","upper level is bright; lower level gets little daylight","no bathrooms on the second floor"],
   sel:["first floor: high ceilings, lots of daylight, booths good for a nap","second floor is near silent; a student favorite for quiet solo work",
-    "few outlets near the big tables","noco joe's café is in the same building","sundays are calm; weekdays and finals fill up"],
+    "few outlets near the big tables","sundays are calm; weekdays and finals fill up"],
   business:["loud and lively, best for group projects","people are generally open to sharing tables","study rooms book in 2-hour blocks and can be extended",
     "one of the few libraries that allows food; chef mike's is next door"],
   lehman:["plenty of seating, so you rarely fight for a spot","good for studying alone; quietest in the back among the stacks",
@@ -407,6 +411,14 @@ const DETAILS={
   music:["7th floor of dodge hall, with views over campus","underused; no id scan at the door"],
   panbiz:["business school buildings are hard to get into for other students","a single room with a few computers"],
   starr:["small and packed when open"],
+};
+
+// cafés inside the library or its building (tc admissions blog 2023, bwog 2017-18, spectator 2026)
+const CAFE={
+  butler:"blue java café inside, usually open until about midnight",
+  barnard:"peet's coffee on the ground floor, plus sushi and poke bowls",
+  sel:"joe coffee (noco joe's) in the same building",
+  avery:"brownie's café in the avery hall basement",
 };
 
 // one- or two-word versions of the notes above, for the stats row on each card
@@ -513,6 +525,7 @@ function drawHelp(){
 }
 
 // ---- render -------------------------------------------------------------
+const OPEN=new Set();
 const F={open:false,quiet:false,food:false,late:false};
 function render(){
   const now=nyNow();
@@ -572,10 +585,11 @@ function render(){
             .map(([k,v])=>`<div class="stat"><div class="k">${k}</div><div class="v${v?"":" na"}">${v||"no data"}</div></div>`).join("")}
         </div>
         <p class="vibe">${esc(x.vibe)}</p>
-        <ul class="facts">${l.note?`<li>${esc(l.note)}</li>`:""}${(DETAILS[l.id]||[]).map(d=>`<li>${esc(d)}</li>`).join("")}<li>${l.food?esc(l.food):"food rules: check posted signs"}</li></ul>
+        <ul class="facts">${l.note?`<li>${esc(l.note)}</li>`:""}<li>${l.food?esc(l.food):"food rules: check posted signs"}</li>${CAFE[l.id]?`<li>café: ${esc(CAFE[l.id])}</li>`:""}</ul>
+        ${DETAILS[l.id]?`<details class="more" data-k="more-${l.id}"${OPEN.has("more-"+l.id)?" open":""}><summary>more details</summary><ul class="facts">${DETAILS[l.id].map(d=>`<li>${esc(d)}</li>`).join("")}</ul></details>`:""}
         ${rooms}
       </div>
-      <details><summary>weekly hours</summary><table class="week">${week}</table>
+      <details data-k="hours-${l.id}"${OPEN.has("hours-"+l.id)?" open":""}><summary>weekly hours</summary><table class="week">${week}</table>
         <p class="links"><a href="${l.hoursPage}" target="_blank" rel="noopener">official hours</a> · <a href="${l.page}" target="_blank" rel="noopener">library page</a></p>
         ${closed?"":`<div class="report" data-id="${l.id}"><span>how busy is it right now?</span><button data-l=".2">not busy</button><button data-l=".5">moderate</button><button data-l=".7">busy</button><button data-l=".9">very busy</button></div>`}
       </details>
@@ -584,6 +598,8 @@ function render(){
 }
 
 // ---- events -------------------------------------------------------------
+// remember which sections are open, since the cards are redrawn every 30 seconds
+document.getElementById("grid").addEventListener("toggle",e=>{ const k=e.target.dataset&&e.target.dataset.k; if(k){ if(e.target.open) OPEN.add(k); else OPEN.delete(k); } },true);
 document.getElementById("grid").addEventListener("click",e=>{
   const w=e.target.closest("[data-watch]");
   if(w){ const id=w.dataset.watch; if(watched.has(id)) watched.delete(id); else watched.add(id); saveJSON("libWatch",[...watched]); render(); return; }
