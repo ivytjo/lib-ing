@@ -96,10 +96,9 @@ h1{font-family:var(--serif);font-weight:700;font-size:calc(66*var(--t));line-hei
 .rooms{margin:calc(10*var(--u)) calc(-6*var(--u)) calc(16*var(--u));border:1px solid var(--line);border-radius:calc(10*var(--u));padding:calc(12*var(--u)) calc(12*var(--u)) calc(14*var(--u));background:var(--field)}
 .rooms p{margin:0;font-family:var(--serif);font-weight:600;font-size:calc(24*var(--t))}
 .rooms a{color:var(--ink);font-style:italic;font-size:calc(24*var(--t))}
-.rooms .count{font-family:var(--mono);font-weight:400;margin:calc(4*var(--u)) 0}
-.rooms .count b{color:var(--open);font-weight:700}
-.rooms .count.full b{color:var(--grey)}
-.rooms .count small{display:block}
+.rooms p b{color:var(--open)}
+.rooms p b.full{color:var(--grey)}
+.rooms small{display:block;margin:calc(2*var(--u)) 0 calc(4*var(--u))}
 .rooms .none{color:var(--muted);font-family:var(--mono);font-weight:400;font-size:calc(24*var(--t))}
 .rooms small{color:var(--muted);font-size:calc(15*var(--t))}
 details{margin:auto 0 0;padding:calc(14*var(--u)) calc(16*var(--u)) 0;border-top:1px solid var(--muted)}
@@ -404,15 +403,14 @@ function busyColor(b){ return b>=.8?"var(--closed)":b>=.6?"var(--warn)":"var(--o
 // ---- study rooms ----------------------------------------------------------
 // real booking pages (checked dec 3-4, 2026). live availability lives inside each booking
 // system, which a static page can't read, so cards link straight to it instead.
-const GRP="groups of 2+ columbia or barnard students";
 const ROOMS={
-  butler:{book:"https://seats.library.columbia.edu/reserve/spaces/butler-group-study",note:GRP},
-  lehman:{book:"https://seats.library.columbia.edu/reserve/spaces/lehman-group-study",note:GRP},
-  sel:{book:"https://seats.library.columbia.edu/reserve/spaces/science-engineering-group-study",note:GRP},
-  business:{book:"https://seats.library.columbia.edu/reserve/spaces/business-group-study",note:GRP},
-  socialwork:{book:"https://seats.library.columbia.edu/reserve/spaces/social-work-group-study",note:GRP},
-  barnard:{book:"https://barnard.libcal.com/reserve/study-rooms",note:"rooms for 1-4 people, bookable up to 7 days ahead"},
-  law:{book:"https://finance-admin.law.columbia.edu/content/student-study-and-conference-room-policies",note:"law students only"},
+  butler:{book:"https://seats.library.columbia.edu/reserve/spaces/butler-group-study"},
+  lehman:{book:"https://seats.library.columbia.edu/reserve/spaces/lehman-group-study"},
+  sel:{book:"https://seats.library.columbia.edu/reserve/spaces/science-engineering-group-study"},
+  business:{book:"https://seats.library.columbia.edu/reserve/spaces/business-group-study"},
+  socialwork:{book:"https://seats.library.columbia.edu/reserve/spaces/social-work-group-study"},
+  barnard:{book:"https://barnard.libcal.com/reserve/study-rooms"},
+  law:{book:"https://finance-admin.law.columbia.edu/content/student-study-and-conference-room-policies",only:"law students only"},
 };
 function roomInfo(l){ return ROOMS[l.id]||null; }
 
@@ -423,15 +421,15 @@ async function loadRooms(){
   try{ const r=await fetch("rooms.json?"+Date.now(),{cache:"no-store"}); if(r.ok){ roomData=await r.json(); render(); } }catch(e){}
 }
 function roomCount(l,closed){
+  // returns {head, sub} for the study room box, or null when there's no fresh count to show
   const c=roomData&&roomData.libs&&roomData.libs[l.id];
-  if(!c||!c.total||closed) return "";
-  const at=new Date(roomData.updated), age=(Date.now()-at)/60000;
-  if(!(age<90)) return ""; // older than 1.5 hours: don't show stale numbers
+  if(!c||!c.total||closed) return null;
+  const age=(Date.now()-new Date(roomData.updated))/60000;
+  if(!(age<90)) return null; // older than 1.5 hours: don't show stale numbers
   const asOf=fmt(+roomData.updated.slice(11,13)+(+roomData.updated.slice(14,16))/60);
   const nxt=c.next?fmt(+c.next.slice(0,2)+(+c.next.slice(3,5))/60):"";
-  const main=c.free?`<b>${c.free} of ${c.total}</b> ${c.total===1?"room":"rooms"} free now`
-    :`<b>all ${c.total}</b> ${c.total===1?"room":"rooms"} booked${nxt?`. next opening ${nxt}`:" for the rest of today"}`;
-  return `<p class="count${c.free?"":" full"}">${main}<small>as of ${asOf}</small></p>`;
+  return {head:`study rooms: <b class="${c.free?"":"full"}">${c.free} / ${c.total}</b>`,
+    sub:`free now${!c.free&&nxt?` · next opening ${nxt}`:""} · as of ${asOf}`};
 }
 
 // ---- watched libraries + alerts -----------------------------------------
@@ -520,8 +518,9 @@ function render(){
     const todayTxt=allDay?"open 24/7":"today: "+range(l.hours[now.day]).replace("–","-");
     const week=DAYS.map((d,i)=>`<tr class="${i===now.day?"today":""}"><td>${d.toLowerCase()}</td><td>${range(l.hours[i])}</td></tr>`).join("");
     const rooms=!rm?`<div class="rooms"><p class="none">no bookable study rooms here</p></div>`
-      :`<div class="rooms"><p>study rooms: ${rm.note}</p>
-         ${roomCount(l,closed)}<a href="${rm.book}" target="_blank" rel="noopener">see open times &amp; book</a></div>`;
+      :(()=>{ const c=roomCount(l,closed);
+          return `<div class="rooms"><p>${c?c.head:"study rooms"}</p>${c?`<small>${c.sub}</small>`:rm.only?`<small>${rm.only}</small>`:""}
+         <a href="${rm.book}" target="_blank" rel="noopener">see open times &amp; book</a></div>`; })();
     return `<article class="card${on?" watched":""}">
       <div class="status"><span class="st ${stCls}">${label}</span><button class="watch" data-watch="${l.id}" aria-pressed="${on}" aria-label="${on?"remove bookmark":"bookmark for alerts"}" title="${on?"bookmarked: you'll get alerts":"bookmark for alerts"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></button></div>
       <h2>${esc(x.short)}</h2>
