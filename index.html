@@ -85,7 +85,7 @@ h1{font-family:var(--serif);font-weight:700;font-size:calc(66*var(--t));line-hei
 .meter{display:grid;grid-template-columns:auto 1fr;gap:calc(34*var(--u));align-items:center;font-size:calc(24*var(--t));letter-spacing:.02em;margin-top:calc(4*var(--u))}
 .track{height:calc(9*var(--u));border-radius:99px;background:var(--track);overflow:hidden}
 .fill{height:100%;background:var(--bar);border-radius:99px}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:calc(12*var(--u));border-top:1px solid var(--muted);border-bottom:1px solid var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:calc(12*var(--u));border-top:1px solid var(--muted);border-bottom:1px solid var(--muted)}
 .stat{text-align:center;padding:calc(6*var(--u)) 6px calc(8*var(--u))}
 .stat+.stat{border-left:1px solid var(--muted)}
 .stat .k{font-size:calc(20*var(--t));color:var(--muted);letter-spacing:.03em}
@@ -385,14 +385,6 @@ const SHORT={
   butler:{temp:"varies",out:"many"}, barnard:{temp:"cold",out:"plenty"}, law:{out:"most seats"},
   lehman:{out:"few"}, avery:{temp:"cozy"}, burke:{temp:"can be stuffy"}, music:{out:"most seats"},
 };
-function foodShort(f){
-  if(!f) return "check signs";
-  if(/^no food/.test(f)) return "no food";
-  if(/^snacks/.test(f)) return "snacks ok";
-  if(/light snacks/.test(f)) return "light snacks";
-  if(/food in designated/.test(f)) return "some areas";
-  return "drinks only";
-}
 
 const NOISE=["silent","quiet","low hum","chatty"];
 function sample(lib,now,st){
@@ -543,11 +535,11 @@ function render(){
           <div class="track" role="img" aria-label="busyness ${Math.round(s.busy*100)} percent"><div class="fill" style="width:${Math.round(s.busy*100)}%"></div></div></div>
         <div class="stats">
           <div class="stat"><div class="k">noise</div><div class="v">${s.noise.toLowerCase()}</div></div>
-          ${[["food",foodShort(l.food)],["temp",(SHORT[l.id]||{}).temp],["outlets",(SHORT[l.id]||{}).out]]
+          ${[["temp",(SHORT[l.id]||{}).temp],["outlets",(SHORT[l.id]||{}).out]]
             .map(([k,v])=>`<div class="stat"><div class="k">${k}</div><div class="v${v?"":" na"}">${v||"no data"}</div></div>`).join("")}
         </div>
         <p class="vibe">${esc(x.vibe)}</p>
-        <ul class="facts">${l.note?`<li>${esc(l.note)}</li>`:""}${E.noiseNote?`<li>noise: ${esc(E.noiseNote)}</li>`:""}<li>outlets: ${esc(E.outlets||l.outlets||"no consistent reports")}</li><li>${l.food?esc(l.food):"food rules: check posted signs"}</li><li>temp: ${esc(E.temp||"no consistent reports")}</li></ul>
+        <ul class="facts">${l.note?`<li>${esc(l.note)}</li>`:""}<li>${l.food?esc(l.food):"food rules: check posted signs"}</li></ul>
         ${rooms}
       </div>
       <details><summary>weekly hours</summary><table class="week">${week}</table>
