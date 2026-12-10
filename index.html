@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>lib-ing</title>
+<title>lib-ing... at columbia</title>
 <link rel="icon" type="image/png" href="favicon.png?v=crown2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=crown2">
 <meta name="description" content="which columbia and barnard libraries are open right now, how busy they are, and where to book a study room.">
@@ -40,8 +40,11 @@ h1{font-family:var(--serif);font-weight:700;font-size:calc(66*var(--t));line-hei
 .controls{display:grid;grid-template-columns:minmax(0,1fr) calc(190*var(--u)) calc(350*var(--u));gap:calc(13*var(--u));padding-bottom:calc(32*var(--u))}
 .rule{border:0;border-top:1px solid var(--line);margin:0 calc(74*var(--u))}
 .find{display:grid;gap:calc(15*var(--u));align-content:start}
-#q{width:100%;background:var(--field);border:1px solid var(--line);border-radius:calc(4*var(--u));padding:0 calc(18*var(--u));height:calc(68*var(--u));font-size:calc(24*var(--t));letter-spacing:.03em}
-#q::placeholder{color:var(--muted)}
+.searches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(13*var(--u))}
+#ask{margin:0}
+#q,#askq{width:100%;background:var(--field);border:1px solid var(--line);border-radius:calc(4*var(--u));padding:0 calc(18*var(--u));height:calc(68*var(--u));font-size:calc(24*var(--t));letter-spacing:.03em}
+#q::placeholder,#askq::placeholder{color:var(--muted)}
+#askq{border-color:var(--open)}
 .chips{display:flex;flex-wrap:wrap;gap:calc(11*var(--u))}
 .chip,#sort{background:transparent;border:1px solid var(--line);border-radius:calc(10*var(--u));height:calc(50*var(--u));padding:0 calc(16*var(--u));font-size:calc(24*var(--t));letter-spacing:.03em;cursor:pointer;white-space:nowrap}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -52,6 +55,18 @@ h1{font-family:var(--serif);font-weight:700;font-size:calc(66*var(--t));line-hei
 .sum b{font-family:var(--serif);font-weight:700;font-size:calc(42*var(--t));line-height:1.05;letter-spacing:.02em}
 .sum b.name{font-size:calc(28*var(--t));line-height:1.15;text-wrap:balance;padding-inline:calc(14*var(--u))}
 .sum span{color:var(--muted);font-size:calc(24*var(--t));letter-spacing:.03em}
+
+/* libee */
+.libee{margin-top:calc(22*var(--u));background:var(--card);border:1px solid var(--open);border-radius:calc(10*var(--u));padding:calc(18*var(--u)) calc(22*var(--u));font-size:calc(24*var(--t))}
+.libee .q{color:var(--muted);margin:0 0 calc(6*var(--u))}
+.libee .a{margin:0 0 calc(10*var(--u))}
+.libee .a b{font-family:var(--serif);font-weight:700;color:var(--open)}
+.libee ol{margin:0;padding-left:1.6em;display:grid;gap:calc(10*var(--u))}
+.libee ol button{background:none;border:0;padding:0;cursor:pointer;font-family:var(--serif);font-weight:700;font-size:calc(28*var(--t));color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.libee .why{color:var(--muted)}
+.libee .foot{display:flex;justify-content:space-between;gap:12px;margin:calc(12*var(--u)) 0 0;color:var(--muted);font-size:calc(20*var(--t))}
+.libee .foot button{background:none;border:0;color:var(--muted);cursor:pointer;text-decoration:underline}
+.card.flash{box-shadow:0 0 0 2px var(--open);transition:box-shadow .3s}
 
 /* alerts */
 .alerts{display:grid;gap:8px;margin-top:calc(22*var(--u))}
@@ -136,6 +151,7 @@ footer a{color:var(--ink)}
   .rule{margin:0}
   .top{flex-direction:column}.when{text-align:left;flex-direction:row-reverse;justify-content:flex-end;font-size:12.5px;gap:12px}.when img{width:44px;margin-top:0}
   .grid{grid-template-columns:1fr}.status .st{white-space:normal}
+  .searches{grid-template-columns:1fr}
   .chip,#sort{height:44px}#sort{flex:1 1 100%}
 }
 @media (prefers-reduced-motion:no-preference){.fill{transition:width .4s ease}}
@@ -155,7 +171,10 @@ footer a{color:var(--ink)}
 
 <section class="wrap controls" aria-label="search and filters">
   <div class="find">
-    <input type="search" id="q" placeholder="search libraries:" aria-label="search libraries">
+    <div class="searches">
+      <input type="search" id="q" placeholder="search libraries:" aria-label="search libraries">
+      <form id="ask" role="search"><input type="search" id="askq" placeholder="ask libee:" aria-label="ask libee which library fits what you need" autocomplete="off"></form>
+    </div>
     <div class="chips">
       <button class="chip" id="f-open" aria-pressed="false">open now</button>
       <button class="chip" id="f-quiet" aria-pressed="false">not busy</button>
@@ -175,6 +194,7 @@ footer a{color:var(--ink)}
 <hr class="rule">
 
 <main class="wrap">
+  <section class="libee" id="libee" aria-live="polite" hidden></section>
   <div class="alerts" id="alerts" aria-live="polite"></div>
   <p class="help" id="help"></p>
   <div class="grid" id="grid"></div>
@@ -577,7 +597,7 @@ function render(){
       :(()=>{ const c=roomCount(l,closed);
           return `<div class="rooms"><p>${c?c.head:"study rooms"}</p>${c?`<small>${c.sub}</small>`:rm.only?`<small>${rm.only}</small>`:""}
          <a href="${rm.book}" target="_blank" rel="noopener">see open times &amp; book</a></div>`; })();
-    return `<article class="card${on?" watched":""}">
+    return `<article class="card${on?" watched":""}" id="card-${l.id}">
       <div class="status"><span class="st ${stCls}">${label}</span><button class="watch" data-watch="${l.id}" aria-pressed="${on}" aria-label="${on?"remove bookmark":"bookmark for alerts"}" title="${on?"bookmarked: you'll get alerts":"bookmark for alerts"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></button></div>
       <h2>${esc(x.short)}</h2>
       <div class="where">${esc(l.where.toLowerCase())}</div>
@@ -602,6 +622,121 @@ function render(){
     </article>`;
   }).join("");
 }
+
+// ---- libee: "which library should i go to?" ------------------------------
+// Not a chatbot: libee reads the question for needs (group, talking, food, quiet, late...),
+// scores every library on the same data the cards show, and explains its top picks.
+// Nothing typed here leaves the device.
+const NEEDS=[
+  ["group",/\bgroups?\b|friends|team|project|together|study ?group|\d+ (?:of us|people|ppl)|classmates|partners?\b/],
+  ["talk",/talk|speak|chat|discuss|\bcalls?\b|zoom|facetime|meeting|loud|present|practice|collab/],
+  ["quiet",/quiet|silent|silence|focus|lock ?in|alone|solo|by myself|concentrat|peace|no noise|distraction/],
+  ["food",/food|\beat(?:ing)?\b|\bsnacks?\b|\bmeals?\b|lunch|dinner|breakfast|hungry|starving|sandwich|takeout/],
+  ["coffee",/coffee|caf[eé]|latte|matcha|espresso|tea\b|drink/],
+  ["late",/late|night|midnight|all ?night|overnight|24|after (?:9|10|11|12)|[1-4] ?am|pull an/],
+  ["outlets",/outlet|charg|plug|battery|power/],
+  ["rooms",/\bbook\b|reserv|private room|study room|group room/],
+  ["seats",/\bseats?\b|find a (?:spot|table|place)|crowd|\bbusy\b|packed|empty|full\b/],
+  ["light",/light|sun|window|bright|view/],
+  ["computer",/computer|\bpcs?\b|print|monitor/],
+];
+const NEED_WORDS={group:"a group",talk:"talking",quiet:"quiet",food:"eating",coffee:"coffee",late:"staying late",
+  outlets:"outlets",rooms:"a bookable room",seats:"an easy seat",light:"natural light",computer:"computers"};
+
+function foodLevel(l){ // 0 no food .. 3 food allowed
+  const f=(l.food||"").toLowerCase(), d=((DETAILS[l.id]||{}).key||[]).join(" ");
+  if(/allows food/.test(d)) return 3;
+  if(/^no food/.test(f)) return 0;
+  if(/food in designated|snacks/.test(f)) return 2;
+  return 1;
+}
+function askLibee(text){
+  const q=text.toLowerCase();
+  const want=NEEDS.filter(([,re])=>re.test(q)).map(([k])=>k);
+  if(want.includes("quiet")&&want.includes("talk")) want.splice(want.indexOf("quiet"),1); // "can we talk" beats "quiet"
+  const now=nyNow();
+  const picks=LIBS.filter(l=>!l.noStudy).map(l=>{
+    const st=status(l,now), s=sample(l,now,st), E=EST[l.id]||{}, D=DETAILS[l.id]||{}, sh=SHORT[l.id]||{};
+    const rc=roomData&&roomData.libs&&roomData.libs[l.id];
+    const closed=st.state==="closed", today=l.hours[now.day];
+    let score=closed?-6:3; const why=[];
+    if(l.id==="law"){ score-=2; }
+    if(want.includes("group")){ if(D.group){ score+=3; why.push(ROOMS[l.id]?"group study rooms":"room for groups"); } else score-=2; }
+    if(want.includes("talk")){
+      if(E.noise>=3){ score+=4; why.push("talking is fine everywhere"); }
+      else if(E.noise>=2||D.group){ score+=2; why.push("has talking areas"); }
+      else if(E.noise===0){ score-=4; }
+      else score-=1;
+    }
+    if(want.includes("quiet")){
+      score+=[3,1.5,-1,-4][E.noise??1];
+      if(E.noise===0) why.push("silent"); else if(E.noise===1) why.push("quiet");
+    }
+    if(want.includes("food")){
+      const fl=foodLevel(l); score+=[-5,-1,2,4][fl];
+      if(fl===3) why.push("allows food"); else if(fl===2) why.push((l.food||"").replace(/^covered drinks ok; /,"").replace(/ generally ok$/," ok"));
+      if(CAFE[l.id]){ score+=1.5; why.push("café in the building"); }
+    }
+    if(want.includes("coffee")){ if(CAFE[l.id]){ score+=3; why.push(CAFE[l.id].split(",")[0]); } }
+    if(want.includes("late")){
+      const end=today?today[1]:0;
+      if(today&&today[0]===0&&end===24){ score+=4; why.push("open 24 hours"); }
+      else if(end>=24){ score+=3; why.push("open until "+fmt(end)); }
+      else if(end>=23){ score+=1; why.push("open until "+fmt(end)); }
+      else score-=3;
+    }
+    if(want.includes("outlets")){
+      if(/many|plenty|most/.test(sh.out||"")){ score+=2.5; why.push("outlets: "+sh.out); }
+      else if(/few/.test(sh.out||"")) score-=2;
+    }
+    if(want.includes("rooms")){
+      if(ROOMS[l.id]&&l.id!=="law"){ score+=2;
+        if(rc&&rc.total){ score+=rc.free?2:-1; why.push(rc.free?`${rc.free} of ${rc.total} rooms free now`:"rooms all booked right now"); }
+        else why.push("bookable rooms");
+      } else score-=3;
+    }
+    if(want.includes("seats")||want.includes("group")){
+      score+=(1-s.busy)*4;
+      if(!closed&&s.busy<.5) why.push("not too busy right now");
+      if(!closed&&s.busy>=.8) why.push("very busy right now, though");
+    } else score+=(1-s.busy)*1;
+    if(want.includes("light")){ if(/daylight|windows|sun|views?/.test([E.noiseNote,...(D.key||[]),...(D.more||[]),l.vibe].join(" "))){ score+=2; why.push("good natural light"); } }
+    if(want.includes("computer")){ if(/computer|pcs/.test([...(D.key||[]),...(D.more||[])].join(" "))){ score+=3; why.push("computer lab"); } }
+    if(closed) why.push(st.label.replace("closed · ","closed now, "));
+    else if(!want.includes("late")) why.push(st.label);
+    return {l,score,why:[...new Set(why)]};
+  }).sort((a,b)=>b.score-a.score);
+  return {want,picks:picks.slice(0,3)};
+}
+function showLibee(text){
+  const box=document.getElementById("libee");
+  if(!text.trim()){ box.hidden=true; box.innerHTML=""; return; }
+  const {want,picks}=askLibee(text);
+  const head=`<p class="q">you asked: “${esc(text.trim())}”</p>`;
+  const foot=`<p class="foot"><span>libee ranks libraries on this page's hours, estimates and notes. it isn't a chatbot, and your question stays on your device.</span><button type="button" data-libee-close>close</button></p>`;
+  if(!want.length){
+    box.innerHTML=head+`<p class="a">libee couldn't tell what you need. try something like “group of 4, want to eat and talk” or “quiet spot with outlets open late”.</p>`+foot;
+  } else {
+    const needs=want.map(k=>NEED_WORDS[k]);
+    const list=needs.length>1?needs.slice(0,-1).join(", ")+" and "+needs[needs.length-1]:needs[0];
+    box.innerHTML=head+`<p class="a"><b>libee:</b> for ${esc(list)}, i'd try:</p><ol>${picks.map(p=>
+      `<li><button type="button" data-jump="${p.l.id}">${esc(EXTRA[p.l.id].short)}</button><div class="why">${p.why.map(esc).join(" · ")}</div></li>`).join("")}</ol>`+foot;
+  }
+  box.hidden=false;
+}
+document.getElementById("ask").addEventListener("submit",e=>{ e.preventDefault(); showLibee(document.getElementById("askq").value); });
+document.getElementById("askq").addEventListener("search",e=>{ if(!e.target.value) showLibee(""); });
+document.getElementById("libee").addEventListener("click",e=>{
+  if(e.target.closest("[data-libee-close]")){ showLibee(""); document.getElementById("askq").value=""; return; }
+  const j=e.target.closest("[data-jump]"); if(!j) return;
+  let card=document.getElementById("card-"+j.dataset.jump);
+  if(!card){ // hidden by a filter or search: clear them so the card shows
+    document.getElementById("q").value="";
+    for(const k of Object.keys(F)){ F[k]=false; document.getElementById("f-"+k).setAttribute("aria-pressed","false"); }
+    render(); card=document.getElementById("card-"+j.dataset.jump);
+  }
+  if(card){ card.scrollIntoView({behavior:"smooth",block:"center"}); card.classList.add("flash"); setTimeout(()=>card.classList.remove("flash"),1600); }
+});
 
 // ---- events -------------------------------------------------------------
 // remember which sections are open, since the cards are redrawn every 30 seconds
