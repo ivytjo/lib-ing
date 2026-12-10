@@ -42,8 +42,8 @@ h1{font-family:var(--serif);font-weight:700;font-size:calc(66*var(--t));line-hei
 .find{display:grid;gap:calc(15*var(--u));align-content:start}
 .searches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(13*var(--u))}
 #ask{margin:0}
-.fblink{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
-.fblink:hover{color:var(--open)}
+.fblink{color:var(--ink);font-size:calc(17*var(--t));opacity:.5;text-decoration:underline;text-underline-offset:3px;transition:opacity .15s}
+.fblink:hover,.fblink:focus-visible{opacity:1}
 #q,#askq{width:100%;background:var(--field);border:1px solid var(--line);border-radius:calc(4*var(--u));padding:0 calc(18*var(--u));height:calc(68*var(--u));font-size:calc(24*var(--t));letter-spacing:.03em}
 #q::placeholder,#askq::placeholder{color:var(--muted)}
 #askq{border-color:var(--open)}
@@ -186,7 +186,7 @@ footer a{color:var(--ink)}
     <div class="sub">at columbia university</div>
   </div>
   <div class="when">
-    <div><div id="dateline">&nbsp;</div><div id="clock">new york time: …</div><a class="fblink" id="fblink" href="#feedback" hidden>feedback &amp; feature ideas →</a></div>
+    <div><div id="dateline">&nbsp;</div><div id="clock">new york time: …</div><a class="fblink" id="fblink" href="#feedback" hidden>feedback/features?</a></div>
     <img src="crown.png" alt="" width="379" height="296">
   </div>
 </header>
