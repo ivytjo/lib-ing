@@ -1,0 +1,42 @@
+# Publishes the site to GitHub Pages, with fresh study room counts in rooms.json.
+# Runs on every push to main and about every 15 minutes (GitHub may start scheduled runs late).
+name: publish site
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: count free study rooms
+        run: |
+          mkdir _site
+          cp index.html crown.png favicon.png apple-touch-icon.png _site/
+          python scripts/fetch_rooms.py _site/rooms.json
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

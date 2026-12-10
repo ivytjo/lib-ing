@@ -95,6 +95,10 @@ h1{font-family:var(--serif);font-weight:700;font-size:calc(66*var(--t));line-hei
 .rooms{margin:calc(10*var(--u)) calc(-6*var(--u)) calc(16*var(--u));border:1px solid var(--line);border-radius:calc(10*var(--u));padding:calc(12*var(--u)) calc(12*var(--u)) calc(14*var(--u));background:var(--field)}
 .rooms p{margin:0;font-family:var(--serif);font-weight:600;font-size:calc(24*var(--t))}
 .rooms a{color:var(--ink);font-style:italic;font-size:calc(24*var(--t))}
+.rooms .count{font-family:var(--mono);font-weight:400;margin:calc(4*var(--u)) 0}
+.rooms .count b{color:var(--open);font-weight:700}
+.rooms .count.full b{color:var(--grey)}
+.rooms .count small{display:block}
 .rooms .none{color:var(--muted);font-family:var(--mono);font-weight:400;font-size:calc(24*var(--t))}
 .rooms small{color:var(--muted);font-size:calc(15*var(--t))}
 details{margin:auto 0 0;padding:calc(14*var(--u)) calc(16*var(--u)) 0;border-top:1px solid var(--muted)}
@@ -325,6 +329,24 @@ const ROOMS={
 };
 function roomInfo(l){ return ROOMS[l.id]||null; }
 
+// live room counts: a github actions job saves rooms.json about every 15 minutes
+// (scripts/fetch_rooms.py), since the booking systems can't be read from the browser.
+let roomData=null;
+async function loadRooms(){
+  try{ const r=await fetch("rooms.json?"+Date.now(),{cache:"no-store"}); if(r.ok){ roomData=await r.json(); render(); } }catch(e){}
+}
+function roomCount(l,closed){
+  const c=roomData&&roomData.libs&&roomData.libs[l.id];
+  if(!c||!c.total||closed) return "";
+  const at=new Date(roomData.updated), age=(Date.now()-at)/60000;
+  if(!(age<90)) return ""; // older than 1.5 hours: don't show stale numbers
+  const asOf=fmt(+roomData.updated.slice(11,13)+(+roomData.updated.slice(14,16))/60);
+  const nxt=c.next?fmt(+c.next.slice(0,2)+(+c.next.slice(3,5))/60):"";
+  const main=c.free?`<b>${c.free} of ${c.total}</b> ${c.total===1?"room":"rooms"} free now`
+    :`<b>all ${c.total}</b> ${c.total===1?"room":"rooms"} booked${nxt?`. next opening ${nxt}`:" for the rest of today"}`;
+  return `<p class="count${c.free?"":" full"}">${main}<small>as of ${asOf}</small></p>`;
+}
+
 // ---- watched libraries + alerts -----------------------------------------
 function loadJSON(k,d){ try{ return JSON.parse(localStorage.getItem(k)||"null")??d; }catch(e){ return d; } }
 function saveJSON(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
@@ -412,7 +434,7 @@ function render(){
     const week=DAYS.map((d,i)=>`<tr class="${i===now.day?"today":""}"><td>${d.toLowerCase()}</td><td>${range(l.hours[i])}</td></tr>`).join("");
     const rooms=!rm?`<div class="rooms"><p class="none">no bookable study rooms here</p></div>`
       :`<div class="rooms"><p>study rooms: ${rm.note}</p>
-         <a href="${rm.book}" target="_blank" rel="noopener">see open times &amp; book</a></div>`;
+         ${roomCount(l,closed)}<a href="${rm.book}" target="_blank" rel="noopener">see open times &amp; book</a></div>`;
     return `<article class="card${on?" watched":""}">
       <div class="status"><span class="st ${stCls}">${label}</span><button class="watch" data-watch="${l.id}" aria-pressed="${on}" aria-label="${on?"remove bookmark":"bookmark for alerts"}" title="${on?"bookmarked: you'll get alerts":"bookmark for alerts"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></button></div>
       <h2>${esc(x.short)}</h2>
@@ -462,6 +484,7 @@ document.getElementById("help").addEventListener("click",async e=>{
 document.getElementById("q").addEventListener("input",render);
 document.getElementById("sort").addEventListener("change",render);
 render(); setInterval(render,30000);
+loadRooms(); setInterval(loadRooms,5*60000);
 }
 </script>
 </body>
