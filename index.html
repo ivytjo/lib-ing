@@ -142,6 +142,17 @@ table.week tr.today td{color:var(--open)}
 .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:48px 0}
 .showclosed{grid-column:1/-1;justify-self:center;background:transparent;border:1px solid var(--line);border-radius:calc(10*var(--u));height:calc(56*var(--u));min-height:40px;padding:0 calc(28*var(--u));font-size:calc(24*var(--t));color:var(--ink);cursor:pointer}
 .showclosed:hover{border-color:var(--ink)}
+/* feedback */
+.feedback{padding-block:calc(10*var(--u)) calc(40*var(--u))}
+.feedback h2{font-family:var(--serif);font-weight:700;font-size:calc(34*var(--t));margin:0 0 calc(6*var(--u))}
+.feedback p{color:var(--muted);margin:0 0 calc(12*var(--u))}
+.feedback form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:calc(13*var(--u));align-items:end}
+#fbtext{width:100%;min-height:calc(110*var(--u));resize:vertical;background:var(--field);border:1px solid var(--line);border-radius:calc(4*var(--u));padding:calc(14*var(--u)) calc(18*var(--u));font:inherit;font-size:calc(24*var(--t));color:inherit;text-transform:none}
+#fbtext::placeholder{color:var(--muted);text-transform:lowercase}
+#fbsend{background:var(--ink);color:var(--bg);border:0;border-radius:calc(10*var(--u));height:calc(56*var(--u));min-height:40px;padding:0 calc(28*var(--u));font-size:calc(24*var(--t));cursor:pointer}
+#fbsend:disabled{opacity:.5;cursor:default}
+.feedback .done{color:var(--open);margin-top:calc(10*var(--u))}
+@media (max-width:640px){.feedback form{grid-template-columns:1fr}}
 footer{border-top:1px solid var(--line);padding-block:18px 36px;font-size:calc(16*var(--t));color:var(--muted)}
 footer p{margin:0 0 8px;max-width:110ch}
 footer a{color:var(--ink)}
@@ -184,6 +195,7 @@ footer a{color:var(--ink)}
       <button class="chip" id="f-late" aria-pressed="false">open late</button>
       <button class="chip" id="f-group" aria-pressed="false">group study</button>
       <select id="sort" aria-label="sort by">
+        <option value="popular" selected>most popular</option>
         <option value="status">open first</option>
         <option value="busy">least busy</option>
         <option value="rooms">bookable rooms</option>
@@ -201,6 +213,16 @@ footer a{color:var(--ink)}
   <p class="help" id="help"></p>
   <div class="grid" id="grid"></div>
 </main>
+
+<section class="wrap feedback" id="feedback" hidden aria-labelledby="fbh">
+  <h2 id="fbh">feedback</h2>
+  <p>what's working, what's off, and what you'd like lib-ing to do next. anonymous.</p>
+  <form id="fbform">
+    <textarea id="fbtext" maxlength="2000" placeholder="your feedback or feature ideas:" aria-label="your feedback or feature ideas" required></textarea>
+    <button id="fbsend" type="submit">send</button>
+  </form>
+  <iframe name="fbsink" title="feedback delivery" hidden></iframe>
+</section>
 
 <footer class="wrap">
   <p>the library list comes from library.columbia.edu/libraries.html, and hours come from hours.library.columbia.edu (week of nov 29 - dec 5, 2026). study room counts come from the libraries' booking systems and refresh about every 15 minutes. busyness and noise are estimates, not live counts: they follow the time of day and the point in the semester (midterms, finals, breaks), shaped by student write-ups in the spectator, bwog, the barnard bulletin and her campus, a student-written library ranking, an r/columbia thread, columbia news, and teachers college library visitor counts. where a library has bookable rooms, how many are booked right now nudges the estimate a little. noise, outlet and temperature notes come from the same sources. if you tap "how busy is it right now?" on a card, your report replaces the estimate on your device for 2 hours. your reports and the libraries you follow are saved only on your own device.</p>
@@ -330,7 +352,7 @@ function status(lib,now){
 // crunch = how much midterms/finals pile on (0 = not at all, 1 = fully)
 // noise  = 0 silent, 1 quiet, 2 low hum, 3 chatty
 const EST={
-  butler:{busy:.8,crunch:1,noise:1,noiseNote:"wien reading room and upper floors are silent; first-floor rooms allow talking",
+  butler:{busy:.82,crunch:1,noise:1,noiseNote:"wien reading room and upper floors are silent; first-floor rooms allow talking",
     outlets:"most seats in 209 have one (71 of 101); 2-seat tables usually don't",temp:"main room runs chilly; reading rooms and stacks are warmer"},
   barnard:{busy:.8,crunch:.9,noise:2,noiseNote:"social on floor 1, quieter going up; floors 3-4 are silent",
     outlets:"plenty: every carrel, group tables and window chairs",temp:"students say it runs cold, bring a layer"},
@@ -581,7 +603,11 @@ function render(){
     return true;
   });
   const rank={open:0,soon:1,closed:2};
-  rows.sort((a,b)=> sort==="name"?EXTRA[a.l.id].short.localeCompare(EXTRA[b.l.id].short)
+  // popularity = how much students crowd into a library in a normal week (EST.busy, from
+  // the student write-ups), so it stays stable instead of shifting with the hour
+  const pop=l=>(EST[l.id]||{}).busy||0;
+  rows.sort((a,b)=> sort==="popular"?pop(b.l)-pop(a.l)||rank[a.st.state]-rank[b.st.state]||EXTRA[a.l.id].short.localeCompare(EXTRA[b.l.id].short)
+    : sort==="name"?EXTRA[a.l.id].short.localeCompare(EXTRA[b.l.id].short)
     : sort==="busy"?(rank[a.st.state]===2)-(rank[b.st.state]===2)||a.s.busy-b.s.busy
     : sort==="rooms"?(!!b.rm-!!a.rm)||rank[a.st.state]-rank[b.st.state]
     : rank[a.st.state]-rank[b.st.state]||a.s.busy-b.s.busy);
@@ -746,6 +772,26 @@ document.getElementById("libee").addEventListener("click",e=>{
   }
   if(card){ card.scrollIntoView({behavior:"smooth",block:"center"}); card.classList.add("flash"); setTimeout(()=>card.classList.remove("flash"),1600); }
 });
+
+// ---- feedback -----------------------------------------------------------
+// Messages go to the owner's google form (one long-answer question). The form posts into a
+// hidden frame, so visitors stay on this page. Leave form empty to hide the box.
+const FEEDBACK={form:"", entry:""}; // form: the id in .../forms/d/e/<id>/viewform; entry: e.g. "entry.123456789"
+if(FEEDBACK.form&&FEEDBACK.entry){
+  document.getElementById("feedback").hidden=false;
+  document.getElementById("fbform").addEventListener("submit",e=>{
+    e.preventDefault();
+    const t=document.getElementById("fbtext"), b=document.getElementById("fbsend"), text=t.value.trim();
+    if(!text) return;
+    const f=document.createElement("form");
+    f.method="POST"; f.target="fbsink"; f.action=`https://docs.google.com/forms/d/e/${FEEDBACK.form}/formResponse`;
+    const i=document.createElement("input"); i.type="hidden"; i.name=FEEDBACK.entry; i.value=text; f.appendChild(i);
+    document.body.appendChild(f); f.submit(); f.remove();
+    t.value=""; b.disabled=true; setTimeout(()=>b.disabled=false,4000);
+    const old=document.querySelector(".feedback .done"); if(old) old.remove();
+    document.getElementById("fbform").insertAdjacentHTML("afterend",`<p class="done">thanks! your feedback was sent.</p>`);
+  });
+}
 
 // ---- events -------------------------------------------------------------
 // remember which sections are open, since the cards are redrawn every 30 seconds
