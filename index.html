@@ -197,6 +197,7 @@ footer a{color:var(--ink)}
       <select id="sort" aria-label="sort by">
         <option value="popular" selected>most popular</option>
         <option value="status">open first</option>
+        <option value="late">closes latest</option>
         <option value="busy">least busy</option>
         <option value="rooms">bookable rooms</option>
         <option value="name">a to z</option>
@@ -606,7 +607,16 @@ function render(){
   // popularity = how much students crowd into a library in a normal week (EST.busy, from
   // the student write-ups), so it stays stable instead of shifting with the hour
   const pop=l=>(EST[l.id]||{}).busy||0;
-  rows.sort((a,b)=> sort==="popular"?pop(b.l)-pop(a.l)||rank[a.st.state]-rank[b.st.state]||EXTRA[a.l.id].short.localeCompare(EXTRA[b.l.id].short)
+  // hours from now until a library closes: 24-hour libraries first, closed ones last
+  const closesIn=(l,st)=>{
+    if(st.state==="closed") return -1;
+    const today=l.hours[now.day], prev=l.hours[(now.day+6)%7];
+    if(today&&today[0]===0&&today[1]===24) return 99;
+    if(prev&&prev[1]>24&&now.t<prev[1]-24) return prev[1]-24-now.t; // still in last night's late hours
+    return today?today[1]-now.t:-1;
+  };
+  rows.sort((a,b)=> sort==="late"?closesIn(b.l,b.st)-closesIn(a.l,a.st)||pop(b.l)-pop(a.l)
+    : sort==="popular"?pop(b.l)-pop(a.l)||rank[a.st.state]-rank[b.st.state]||EXTRA[a.l.id].short.localeCompare(EXTRA[b.l.id].short)
     : sort==="name"?EXTRA[a.l.id].short.localeCompare(EXTRA[b.l.id].short)
     : sort==="busy"?(rank[a.st.state]===2)-(rank[b.st.state]===2)||a.s.busy-b.s.busy
     : sort==="rooms"?(!!b.rm-!!a.rm)||rank[a.st.state]-rank[b.st.state]
