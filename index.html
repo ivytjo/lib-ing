@@ -32,7 +32,7 @@ button,input,select{font:inherit;color:inherit;text-transform:lowercase}
 h1{font-family:var(--serif);font-weight:700;font-size:calc(66*var(--t));line-height:1;margin:0;letter-spacing:.025em}
 .sub{font-size:calc(29*var(--t));margin-top:calc(14*var(--u));letter-spacing:.03em}
 .when{display:flex;align-items:center;gap:calc(26*var(--u));text-align:right;font-size:calc(22*var(--t));line-height:1.6;letter-spacing:.03em;padding-top:calc(12*var(--u))}
-.when svg{width:calc(94*var(--u));height:auto;flex:none;margin-top:calc(-14*var(--u))}
+.when img{width:calc(94*var(--u));height:auto;display:block;flex:none;margin-top:calc(-14*var(--u))}
 
 /* controls + summary */
 .controls{display:grid;grid-template-columns:minmax(0,1fr) calc(308*var(--u)) calc(350*var(--u));gap:calc(13*var(--u));padding-bottom:calc(32*var(--u))}
@@ -123,7 +123,7 @@ footer a{color:var(--ink)}
   :root{--u:.82px}
   .wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
   .rule{margin:0}
-  .top{flex-direction:column}.when{text-align:left;flex-direction:row-reverse;justify-content:flex-end;font-size:12.5px;gap:12px}.when svg{width:44px;margin-top:0}
+  .top{flex-direction:column}.when{text-align:left;flex-direction:row-reverse;justify-content:flex-end;font-size:12.5px;gap:12px}.when img{width:44px;margin-top:0}
   .grid{grid-template-columns:1fr}.status .st{white-space:normal}
   .chip,#sort{height:44px}#sort{flex:1 1 100%}
 }
@@ -138,7 +138,7 @@ footer a{color:var(--ink)}
   </div>
   <div class="when">
     <div><div id="dateline">&nbsp;</div><div id="clock">new york time: …</div></div>
-    <svg viewBox="0 0 64 48" aria-hidden="true"><path d="M6 36 L4 12 L18 24 L32 6 L46 24 L60 12 L58 36 Z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><circle cx="4" cy="11" r="3" fill="currentColor"/><circle cx="32" cy="5" r="3" fill="currentColor"/><circle cx="60" cy="11" r="3" fill="currentColor"/><rect x="6" y="40" width="52" height="4" rx="1" fill="currentColor"/></svg>
+    <img src="crown.png" alt="" width="379" height="296">
   </div>
 </header>
 
