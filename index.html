@@ -176,7 +176,7 @@ footer a{color:var(--ink)}
 </main>
 
 <footer class="wrap">
-  <p>the library list comes from library.columbia.edu/libraries.html, and hours come from hours.library.columbia.edu (week of nov 29 - dec 5, 2026). study room counts come from the libraries' booking systems and refresh about every 15 minutes. busyness and noise are estimates, not live counts: they follow the time of day and the point in the semester (midterms, finals, breaks), shaped by student write-ups in bwog, the barnard bulletin and her campus, columbia news, and teachers college library visitor counts. noise, outlet and temperature notes come from the same sources. if you tap "how busy is it right now?" on a card, your report replaces the estimate on your device for 2 hours. your reports and the libraries you follow are saved only on your own device.</p>
+  <p>the library list comes from library.columbia.edu/libraries.html, and hours come from hours.library.columbia.edu (week of nov 29 - dec 5, 2026). study room counts come from the libraries' booking systems and refresh about every 15 minutes. busyness and noise are estimates, not live counts: they follow the time of day and the point in the semester (midterms, finals, breaks), shaped by student write-ups in the spectator, bwog, the barnard bulletin and her campus, a student-written library ranking, an r/columbia thread, columbia news, and teachers college library visitor counts. where a library has bookable rooms, how many are booked right now nudges the estimate a little. noise, outlet and temperature notes come from the same sources. if you tap "how busy is it right now?" on a card, your report replaces the estimate on your device for 2 hours. your reports and the libraries you follow are saved only on your own device.</p>
   <p>not affiliated with columbia university. hours change during breaks and finals, so check <a href="https://hours.library.columbia.edu" target="_blank" rel="noopener">hours.library.columbia.edu</a> before you go.</p>
 </footer>
 
@@ -303,23 +303,23 @@ function status(lib,now){
 // crunch = how much midterms/finals pile on (0 = not at all, 1 = fully)
 // noise  = 0 silent, 1 quiet, 2 low hum, 3 chatty
 const EST={
-  butler:{busy:.78,crunch:1,noise:1,noiseNote:"silent on floors 3 and up (5 and 6 are dead quiet); floor 2 allows talking",
+  butler:{busy:.8,crunch:1,noise:1,noiseNote:"wien reading room and upper floors are silent; first-floor rooms allow talking",
     outlets:"most seats in 209 have one (71 of 101); 2-seat tables usually don't",temp:"main room runs chilly; reading rooms and stacks are warmer"},
-  barnard:{busy:.72,crunch:.9,noise:2,noiseNote:"social on floor 1, quieter going up; floors 3-4 are silent",
+  barnard:{busy:.8,crunch:.9,noise:2,noiseNote:"social on floor 1, quieter going up; floors 3-4 are silent",
     outlets:"plenty: every carrel, group tables and window chairs",temp:"students say it runs cold, bring a layer"},
   law:{busy:.5,crunch:.7,noise:1,noiseNote:"main floor has foot traffic; floor 2 is very quiet",
     outlets:"on most tables and carrels",temp:"no consistent reports"},
-  sel:{busy:.6,crunch:.9,noise:1,noiseNote:"floor 1 is open and collaborative; quieter upstairs",
-    outlets:"no consistent reports",temp:"no consistent reports"},
-  business:{busy:.6,crunch:.6,noise:3,noiseNote:"chatty: groups at the 4-person tables",
+  sel:{busy:.7,crunch:.9,noise:1,noiseNote:"floor 1 has foot traffic; floor 2 is near silent",
+    outlets:"few near the big tables",temp:"no consistent reports"},
+  business:{busy:.6,crunch:.6,noise:3,noiseNote:"loud and social; built for group work",
     outlets:"no consistent reports",temp:"no consistent reports"},
   lehman:{busy:.4,crunch:.35,noise:1,noiseNote:"quiet back reading room and private cubicles",
     outlets:"hardly any, students say",temp:"no windows; dim in places"},
-  avery:{busy:.45,crunch:.3,noise:0,noiseNote:"ground floor quiet; lower level dead silent",
+  avery:{busy:.55,crunch:.4,noise:0,noiseNote:"first floor is intensely silent; basement is more relaxed",
     outlets:"no consistent reports",temp:"lower level feels cozy"},
   math:{busy:.4,crunch:.3,noise:0,noiseNote:"very quiet main floor",
     outlets:"no consistent reports",temp:"no consistent reports"},
-  tc:{busy:.6,crunch:.6,noise:1,noiseNote:"floors 1 and 3 quiet; floor 2 is semi-quiet and collaborative",
+  tc:{busy:.4,crunch:.5,noise:1,noiseNote:"floors 1 and 3 quiet; floor 2 is semi-quiet and collaborative",
     outlets:"no consistent reports",temp:"no consistent reports"},
   burke:{busy:.25,crunch:.4,noise:0,noiseNote:"nearly empty and silent, no talking seats",
     outlets:"no consistent reports",temp:"windows open if it gets stuffy"},
@@ -380,9 +380,38 @@ function loadReports(){ try{ return JSON.parse(localStorage.getItem("libReports"
 function saveReports(r){ try{ localStorage.setItem("libReports",JSON.stringify(r)); }catch(e){} }
 let reports=loadReports();
 
+// a few things worth knowing, per library (paraphrased from the sources above, plus the
+// spectator's "we spent an hour in five of columbia's favorite libraries" (feb 2026), a
+// student-written ranking of campus libraries, and an r/columbia "best libraries" thread)
+const DETAILS={
+  butler:["only library open 24/7","wien reading room: a charger at every desk, natural light, total silence",
+    "stacks: dim, windowless, spotty wifi, easy to get lost in","first-floor rooms are for group work and talking","back rooms with printers are quiet; the room by the café isn't",
+    "seats are scarce midday; midnight to 10 am is easiest"],
+  barnard:["green swivel chairs by the big windows look out on futter field","cubicles by the zine library are almost always taken",
+    "sushi and poke for sale inside, plus coffee on the ground floor","seats run out at peak hours, so it may not be worth crossing broadway"],
+  law:["access is limited for students outside the law school","upper level is bright; lower level gets little daylight","no bathrooms on the second floor"],
+  sel:["first floor: high ceilings, lots of daylight, booths good for a nap","second floor is near silent; a student favorite for quiet solo work",
+    "few outlets near the big tables","noco joe's café is in the same building","sundays are calm; weekdays and finals fill up"],
+  business:["loud and lively, best for group projects","people are generally open to sharing tables","study rooms book in 2-hour blocks and can be extended",
+    "one of the few libraries that allows food; chef mike's is next door"],
+  lehman:["plenty of seating, so you rarely fight for a spot","good for studying alone; quietest in the back among the stacks",
+    "computer lab with dual-monitor pcs","no natural light and spotty cell service","second entrance on amsterdam at 118th"],
+  avery:["first-floor reading room is silent and hard to find a seat in","basement is more modern and relaxed",
+    "drinks only in spill-proof containers"],
+  math:["small, dim and a bit dated, but very quiet","window seats are the best ones"],
+  tc:["huge and often mostly empty","separate quiet and talking floors","standing desks and treadmill desks",
+    "open to all columbia students, though many don't know it"],
+  burke:["third-floor reading room is ornate and silent","few columbia students know they can use it","rarely crowded, even during finals"],
+  socialwork:["small and clean, with lots of daylight"],
+  journalism:["tiny, with only a handful of seats"],
+  music:["7th floor of dodge hall, with views over campus","underused; no id scan at the door"],
+  panbiz:["business school buildings are hard to get into for other students","a single room with a few computers"],
+  starr:["small and packed when open"],
+};
+
 // one- or two-word versions of the notes above, for the stats row on each card
 const SHORT={
-  butler:{temp:"varies",out:"many"}, barnard:{temp:"cold",out:"plenty"}, law:{out:"most seats"},
+  butler:{temp:"varies",out:"many"}, sel:{out:"few at tables"}, barnard:{temp:"cold",out:"plenty"}, law:{out:"most seats"},
   lehman:{out:"few"}, avery:{temp:"cozy"}, burke:{temp:"can be stuffy"}, music:{out:"most seats"},
 };
 
@@ -396,6 +425,10 @@ function sample(lib,now,st){
   let curve=curveAt(now.day,now.t);
   if(S.f>=1.25 && (now.t>=20||now.t<3)) curve=Math.min(1,curve*1.3); // finals nights run late
   let busy=Math.min(.97,Math.max(.03,E.busy*curve*sf));
+  // nudge toward the share of study rooms booked right now. kept light (15%), since rooms
+  // are often reserved days ahead and say more about demand than about who's inside.
+  const rc=roomData&&roomData.libs&&roomData.libs[lib.id];
+  if(rc&&rc.total&&(Date.now()-new Date(roomData.updated))/60000<90) busy=busy*.85+(1-rc.free/rc.total)*.15;
   const rep=reports[lib.id], reported=!!(rep && Date.now()-rep.at<2*3600e3);
   if(reported) busy=rep.level;
   const lvl=Math.max(0,Math.min(3,E.noise+(busy>=.8?1:0)-(busy<.2?1:0)));
@@ -539,7 +572,7 @@ function render(){
             .map(([k,v])=>`<div class="stat"><div class="k">${k}</div><div class="v${v?"":" na"}">${v||"no data"}</div></div>`).join("")}
         </div>
         <p class="vibe">${esc(x.vibe)}</p>
-        <ul class="facts">${l.note?`<li>${esc(l.note)}</li>`:""}<li>${l.food?esc(l.food):"food rules: check posted signs"}</li></ul>
+        <ul class="facts">${l.note?`<li>${esc(l.note)}</li>`:""}${(DETAILS[l.id]||[]).map(d=>`<li>${esc(d)}</li>`).join("")}<li>${l.food?esc(l.food):"food rules: check posted signs"}</li></ul>
         ${rooms}
       </div>
       <details><summary>weekly hours</summary><table class="week">${week}</table>
