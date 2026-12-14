@@ -140,7 +140,8 @@ details.more .facts{margin-top:calc(4*var(--u))}
 table.week{width:100%;border-collapse:collapse;margin-top:6px;font-size:calc(24*var(--t))}
 table.week td{padding:3px 0;border-bottom:1px dotted var(--hair)}
 table.week td:last-child{text-align:right;white-space:nowrap}
-table.week td:first-child{white-space:nowrap;padding-right:10px;vertical-align:top}
+table.week td:first-child{padding-right:10px;vertical-align:top}
+table.week td:first-child span{white-space:nowrap}
 table.week td small{display:block;white-space:normal;opacity:.75;font-size:.85em}
 table.week tr.today{font-size:inherit;margin:0;letter-spacing:0}
 table.week tr.today td{color:var(--open)}
@@ -723,8 +724,14 @@ function render(){
     const label=closed?st.label.replace("closed · ","closed. "):st.label;
     const todayTxt=allDay?"open 24/7":"today: "+range(l.hours[now.day]).replace("–","-");
     // the next 7 days starting today, from the live hours when we have them
-    const week=[0,1,2,3,4,5,6].map(k=>{ const i=(now.day+k)%7, n=l.notes&&l.notes[i];
-      return `<tr class="${k===0?"today":""}"><td>${DAYS[i].toLowerCase()}${l.dates?" "+l.dates[i]:""}</td><td>${range(l.hours[i],l.tbd&&l.tbd[i])}${n?`<small>${esc(n.toLowerCase())}</small>`:""}</td></tr>`; }).join("");
+    // the next 7 days starting today; days in a row with the same hours and note share one line
+    const groups=[];
+    for(let k=0;k<7;k++){
+      const i=(now.day+k)%7, txt=range(l.hours[i],l.tbd&&l.tbd[i]), n=((l.notes&&l.notes[i])||"").toLowerCase(), g=groups[groups.length-1];
+      if(g&&g.txt===txt&&g.n===n) g.last=i; else groups.push({first:i,last:i,txt,n,today:k===0});
+    }
+    const dayLbl=(i,pre="")=>`<span>${pre}${DAYS[i].toLowerCase()}${l.dates?" "+l.dates[i]:""}</span>`;
+    const week=groups.map(g=>`<tr class="${g.today?"today":""}"><td>${dayLbl(g.first)}${g.last!==g.first?" "+dayLbl(g.last,"– "):""}</td><td>${g.txt}${g.n?`<small>${esc(g.n)}</small>`:""}</td></tr>`).join("");
     const rooms=!rm?`<div class="rooms"><p class="none">no bookable study rooms here</p></div>`
       :(()=>{ const c=roomCount(l,closed);
           return `<div class="rooms"><p>${c?c.head:"study rooms"}</p>${c?`<small>${c.sub}</small>`:rm.only?`<small>${rm.only}</small>`:""}
