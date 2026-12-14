@@ -140,6 +140,8 @@ details.more .facts{margin-top:calc(4*var(--u))}
 table.week{width:100%;border-collapse:collapse;margin-top:6px;font-size:calc(24*var(--t))}
 table.week td{padding:3px 0;border-bottom:1px dotted var(--hair)}
 table.week td:last-child{text-align:right;white-space:nowrap}
+table.week td:first-child{white-space:nowrap;padding-right:10px;vertical-align:top}
+table.week td small{display:block;white-space:normal;opacity:.75;font-size:.85em}
 table.week tr.today{font-size:inherit;margin:0;letter-spacing:0}
 table.week tr.today td{color:var(--open)}
 .report{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0 4px;font-size:calc(24*var(--t))}
@@ -242,7 +244,7 @@ footer a{color:var(--ink)}
 </section>
 
 <footer class="wrap">
-  <details class="about"><summary>about the data</summary><p>the library list comes from library.columbia.edu/libraries.html, and hours come from hours.library.columbia.edu (week of nov 29 - dec 5, 2026). study room counts come from the libraries' booking systems and refresh about every 15 minutes. busyness and noise are estimates, not live counts: they follow the time of day and the point in the semester (midterms, finals, breaks), shaped by student write-ups in the spectator, bwog, the barnard bulletin and her campus, a student-written library ranking, an r/columbia thread, columbia news, and teachers college library visitor counts. where a library has bookable rooms, how many are booked right now nudges the estimate a little. noise, outlet and temperature notes come from the same sources. if you tap "how busy is it right now?" on a card, your report replaces the estimate on your device for 2 hours. your reports and the libraries you follow are saved only on your own device.</p></details>
+  <details class="about"><summary>about the data</summary><p>the library list comes from library.columbia.edu/libraries.html, and hours are read live from hours.library.columbia.edu each time you open the page. study room counts come from the libraries' booking systems and refresh about every 15 minutes. busyness and noise are estimates, not live counts: they follow the time of day and the point in the semester (midterms, finals, breaks), shaped by student write-ups in the spectator, bwog, the barnard bulletin and her campus, a student-written library ranking, an r/columbia thread, columbia news, and teachers college library visitor counts. where a library has bookable rooms, how many are booked right now nudges the estimate a little. noise, outlet and temperature notes come from the same sources. if you tap "how busy is it right now?" on a card, your report replaces the estimate on your device for 2 hours. your reports and the libraries you follow are saved only on your own device.</p></details>
   <p>not affiliated with columbia university. hours change during breaks and finals, so check <a href="https://hours.library.columbia.edu" target="_blank" rel="noopener">hours.library.columbia.edu</a> before you go.</p>
   <p class="sign">lib-ing with love - ivy tjoeng</p>
 </footer>
@@ -250,8 +252,10 @@ footer a{color:var(--ink)}
 <script>
 {
 // ---- Library data -------------------------------------------------------
-// Libraries and addresses: library.columbia.edu/libraries.html. Hours: hours.library.columbia.edu,
-// week of nov 29 - dec 5, 2026, in 24h decimals per day Sun..Sat. null = closed. [0,24] = 24 hours.
+// Libraries and addresses: library.columbia.edu/libraries.html. Hours are loaded live from
+// hours.library.columbia.edu (see loadHours below); the hours written here are only a fallback
+// (week of nov 29 - dec 5, 2026) for when that site can't be reached.
+// In 24h decimals per day Sun..Sat. null = closed. [0,24] = 24 hours.
 // A close past midnight is written past 24 (3 am = 27).
 const LIBS = [
   {id:"butler", name:"Butler Library", short:"butler", where:"535 W 114th St, Morningside",
@@ -336,15 +340,16 @@ function nyNow(){
   return {day:DAYS.indexOf(get("weekday")), t:h+(+get("minute"))/60};
 }
 function fmt(t){ if(t>24) t-=24; if(t===24||t===0) return "midnight"; const h=Math.floor(t), m=Math.round((t-h)*60); const ap=h<12?"am":"pm"; const hh=((h+11)%12)+1; return hh+(m?":"+String(m).padStart(2,"0"):"")+" "+ap; }
-function range(r){ if(!r) return "closed"; if(r[0]===0&&r[1]===24) return "open 24 hours"; return fmt(r[0])+" – "+fmt(r[1]); }
+function range(r,tbd){ if(!r) return tbd?"not posted yet":"closed"; if(r[0]===0&&r[1]===24) return "open 24 hours"; return fmt(r[0])+" – "+fmt(r[1]); }
 
 function status(lib,now){
-  const prev=lib.hours[(now.day+6)%7];
+  const prev=prevDay(lib,now);
   if(prev && prev[1]>24 && now.t<prev[1]-24 && !(lib.hours[now.day]&&lib.hours[now.day][0]===0)){
     const left=prev[1]-24-now.t;
     return left<=1?{state:"soon",label:"closes "+fmt(prev[1])}:{state:"open",label:"open until "+fmt(prev[1])};
   }
   const r=lib.hours[now.day];
+  if(!r && lib.tbd && lib.tbd[now.day]) return {state:"closed",label:"hours not posted for today"};
   if(r && now.t>=r[0] && now.t<r[1]){
     if(r[1]===24 && r[0]===0) return {state:"open",label:"open 24h"};
     const left=r[1]-now.t;
@@ -531,6 +536,71 @@ const ROOMS={
 };
 function roomInfo(l){ return ROOMS[l.id]||null; }
 
+// ---- live hours from hours.library.columbia.edu ---------------------------
+// The hours site has a public JSON API that browsers may read (Access-Control-Allow-Origin: *):
+//   /api/v1/locations/<code>?start_date=YYYY-MM-DD&end_date=YYYY-MM-DD
+// Each day comes back as open_time/close_time ("HH:MM", NY time), closed, tbd and a note.
+// open_time === close_time means open 24 hours (the site shows "Open 24 hours").
+const HOURS_API="https://hours.library.columbia.edu/api/v1/locations/";
+let liveHours=false;
+// Known typos on the hours site, fixed only while the site still shows the typo: if Columbia
+// corrects or changes that day, their new hours are used as-is. Everything else is shown
+// exactly as Columbia posts it.
+const HOUR_FIXES={
+  "avery 2026-12-17":{if:"21:00",open_time:"09:00"}, // posted 9 pm - 11 pm, means 9 am
+  "avery 2026-12-23":{if:"21:00",open_time:"09:00"}, // posted 9 pm - 5 pm, means 9 am
+};
+function addDays(ymd,n){ const d=new Date(ymd+"T12:00:00Z"); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); }
+function hhmm(s){ return +s.slice(0,2)+(+s.slice(3,5))/60; }
+function parseDay(x){
+  if(x.closed||x.tbd) return null;
+  const o=hhmm(x.open_time); let c=hhmm(x.close_time);
+  if(x.open_time===x.close_time) return [0,24];
+  if(c===0) c=24;
+  else if(c<o && c<=6) c+=24; // closes after midnight, e.g. 3 am = 27
+  return [o,c];
+}
+async function loadHours(){
+  const today=nyDate(), start=addDays(today,-1), end=addDays(today,7);
+  const got=await Promise.all(LIBS.map(async l=>{
+    const code=l.hoursPage.split("/").pop();
+    try{
+      const r=await fetch(`${HOURS_API}${code}?start_date=${start}&end_date=${end}`,{cache:"no-store"});
+      if(!r.ok) return false;
+      const days=(await r.json()).data[code];
+      if(!Array.isArray(days)||!days.length) return false;
+      l.byDate={};
+      for(const x of days){
+        const fix=HOUR_FIXES[code+" "+x.date];
+        if(fix && x.open_time===fix.if) x.open_time=fix.open_time;
+        l.byDate[x.date]=x;
+      }
+      return true;
+    }catch(e){ return false; }
+  }));
+  if(got.some(Boolean)){ liveHours=true; syncHours(); render(); }
+}
+// Turn each library's dated hours into this week's Sun..Sat slots, counting from today, so
+// lib.hours[weekday] is the next time that weekday comes round. Runs on every render, so
+// the slots move along on their own after midnight.
+function syncHours(){
+  const today=nyDate();
+  for(const l of LIBS){
+    if(!l.byDate) continue;
+    const y=l.byDate[addDays(today,-1)];
+    l.prev=y?parseDay(y):undefined;
+    for(let k=0;k<7;k++){
+      const ymd=addDays(today,k), x=l.byDate[ymd];
+      if(!x) continue;
+      const i=new Date(ymd+"T12:00:00Z").getUTCDay();
+      (l.tbd??=[])[i]=!!x.tbd; (l.notes??=[])[i]=x.note||""; (l.dates??=[])[i]=+ymd.slice(5,7)+"/"+(+ymd.slice(8,10));
+      l.hours[i]=parseDay(x);
+    }
+  }
+}
+// yesterday's hours, for libraries still open from last night
+function prevDay(l,now){ return l.prev!==undefined?l.prev:l.hours[(now.day+6)%7]; }
+
 // live room counts: a github actions job saves rooms.json about every 15 minutes
 // (scripts/fetch_rooms.py), since the booking systems can't be read from the browser.
 let roomData=null;
@@ -596,6 +666,7 @@ const OPEN=new Set();
 let showClosed=false;
 const F={quiet:false,food:false,late:false,group:false};
 function render(){
+  syncHours();
   const now=nyNow();
   document.getElementById("clock").textContent="new york time: "+fmt(Math.floor(now.t*60)/60);
   document.getElementById("dateline").textContent=PIN?PIN.date:new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",weekday:"long",month:"long",day:"numeric",year:"numeric"}).format(new Date()).toLowerCase()+(season().name?" · "+season().name:"");
@@ -626,7 +697,7 @@ function render(){
   // hours from now until a library closes: 24-hour libraries first, closed ones last
   const closesIn=(l,st)=>{
     if(st.state==="closed") return -1;
-    const today=l.hours[now.day], prev=l.hours[(now.day+6)%7];
+    const today=l.hours[now.day], prev=prevDay(l,now);
     if(today&&today[0]===0&&today[1]===24) return 99;
     if(prev&&prev[1]>24&&now.t<prev[1]-24) return prev[1]-24-now.t; // still in last night's late hours
     return today?today[1]-now.t:-1;
@@ -651,7 +722,9 @@ function render(){
     const stCls=allDay?"allday":st.state;
     const label=closed?st.label.replace("closed · ","closed. "):st.label;
     const todayTxt=allDay?"open 24/7":"today: "+range(l.hours[now.day]).replace("–","-");
-    const week=DAYS.map((d,i)=>`<tr class="${i===now.day?"today":""}"><td>${d.toLowerCase()}</td><td>${range(l.hours[i])}</td></tr>`).join("");
+    // the next 7 days starting today, from the live hours when we have them
+    const week=[0,1,2,3,4,5,6].map(k=>{ const i=(now.day+k)%7, n=l.notes&&l.notes[i];
+      return `<tr class="${k===0?"today":""}"><td>${DAYS[i].toLowerCase()}${l.dates?" "+l.dates[i]:""}</td><td>${range(l.hours[i],l.tbd&&l.tbd[i])}${n?`<small>${esc(n.toLowerCase())}</small>`:""}</td></tr>`; }).join("");
     const rooms=!rm?`<div class="rooms"><p class="none">no bookable study rooms here</p></div>`
       :(()=>{ const c=roomCount(l,closed);
           return `<div class="rooms"><p>${c?c.head:"study rooms"}</p>${c?`<small>${c.sub}</small>`:rm.only?`<small>${rm.only}</small>`:""}
@@ -849,6 +922,7 @@ document.getElementById("q").addEventListener("input",render);
 document.getElementById("sort").addEventListener("change",render);
 render(); setInterval(render,30000);
 loadRooms(); setInterval(loadRooms,5*60000);
+loadHours(); setInterval(loadHours,30*60000);
 }
 </script>
 </body>
