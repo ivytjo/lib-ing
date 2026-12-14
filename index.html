@@ -142,7 +142,8 @@ table.week td{padding:3px 0;border-bottom:1px dotted var(--hair)}
 table.week td:last-child{text-align:right;white-space:nowrap}
 table.week td:first-child{padding-right:10px;vertical-align:top}
 table.week td:first-child span{white-space:nowrap}
-table.week td small{display:block;white-space:normal;opacity:.75;font-size:.85em}
+table.week tr.hasnote td{border-bottom:0;padding-bottom:0}
+table.week td.note{text-align:right;white-space:normal;opacity:.75;font-size:.85em;padding-top:0}
 table.week tr.today{font-size:inherit;margin:0;letter-spacing:0}
 table.week tr.today td{color:var(--open)}
 .report{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0 4px;font-size:calc(24*var(--t))}
@@ -617,7 +618,7 @@ function roomCount(l,closed){
   const asOf=fmt(+roomData.updated.slice(11,13)+(+roomData.updated.slice(14,16))/60);
   const nxt=c.next?fmt(+c.next.slice(0,2)+(+c.next.slice(3,5))/60):"";
   return {head:`study rooms: <b class="${c.free?"":"full"}">${c.free} / ${c.total}</b>`,
-    sub:`free now${!c.free&&nxt?` · next opening ${nxt}`:""} · as of ${asOf}`};
+    sub:`${!c.free&&nxt?`next opening ${nxt} · `:""}as of ${asOf}`};
 }
 
 // ---- watched libraries + alerts -----------------------------------------
@@ -731,7 +732,7 @@ function render(){
       if(g&&g.txt===txt&&g.n===n) g.last=i; else groups.push({first:i,last:i,txt,n,today:k===0});
     }
     const dayLbl=(i,pre="")=>`<span>${pre}${DAYS[i].toLowerCase()}${l.dates?" "+l.dates[i]:""}</span>`;
-    const week=groups.map(g=>`<tr class="${g.today?"today":""}"><td>${dayLbl(g.first)}${g.last!==g.first?" "+dayLbl(g.last,"– "):""}</td><td>${g.txt}${g.n?`<small>${esc(g.n)}</small>`:""}</td></tr>`).join("");
+    const week=groups.map(g=>`<tr class="${g.today?"today":""}${g.n?" hasnote":""}"><td>${dayLbl(g.first)}${g.last!==g.first?" "+dayLbl(g.last,"– "):""}</td><td>${g.txt}</td></tr>${g.n?`<tr class="${g.today?"today":""}"><td class="note" colspan="2">${esc(g.n)}</td></tr>`:""}`).join("");
     const rooms=!rm?`<div class="rooms"><p class="none">no bookable study rooms here</p></div>`
       :(()=>{ const c=roomCount(l,closed);
           return `<div class="rooms"><p>${c?c.head:"study rooms"}</p>${c?`<small>${c.sub}</small>`:rm.only?`<small>${rm.only}</small>`:""}
