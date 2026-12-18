@@ -408,8 +408,8 @@ const EST={
 };
 
 // ---- Where we are in the academic year ----------------------------------
-// fall 2026 dates are from the columbia college bulletin; spring 2027 dates are approximate
-// (based on columbia's usual pattern) until the registrar posts them.
+// fall 2026 and spring 2027 dates are from the registrar's academic calendar
+// (registrar.columbia.edu/content/academic-calendar, checked dec 17, 2026).
 const SEASONS=[
   ["2026-09-08","2026-10-04","early semester",.8],
   ["2026-10-05","2026-10-30","midterms",1.2],
@@ -424,8 +424,9 @@ const SEASONS=[
   ["2027-02-22","2027-03-12","midterms",1.2],
   ["2027-03-13","2027-03-21","spring break",.3],
   ["2027-03-22","2027-04-25","mid-semester",1],
-  ["2027-04-26","2027-05-04","last weeks of classes",1.25],
-  ["2027-05-05","2027-05-14","finals",1.5],
+  ["2027-04-26","2027-05-03","last weeks of classes",1.25],
+  ["2027-05-04","2027-05-06","study days",1.45],
+  ["2027-05-07","2027-05-14","finals",1.5],
   ["2027-05-15","2027-09-07","summer",.3],
 ];
 function nyDate(){ return PIN&&PIN.ymd?PIN.ymd:new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York"}).format(new Date()); }
@@ -497,8 +498,8 @@ const CAFE={
 
 // one- or two-word versions of the notes above, for the stats row on each card
 const SHORT={
-  butler:{temp:"varies",out:"many"}, sel:{out:"few at tables"}, barnard:{temp:"cold",out:"plenty"}, law:{out:"most seats"},
-  lehman:{out:"few"}, avery:{temp:"cozy"}, burke:{temp:"can be stuffy"}, music:{out:"most seats"},
+  butler:{temp:"varies",out:"many"}, sel:{temp:"moderate",out:"few at tables"}, barnard:{temp:"cold",out:"plenty"}, law:{out:"most seats"},
+  lehman:{temp:"moderate",out:"few"}, avery:{temp:"cozy"}, math:{temp:"moderate"}, burke:{temp:"can be stuffy"}, music:{out:"most seats"},
 };
 
 const NOISE=["silent","quiet","low hum","chatty"];
