@@ -246,7 +246,7 @@ footer a{color:var(--ink)}
 </section>
 
 <footer class="wrap">
-  <details class="about"><summary>about the data</summary><p>the library list comes from library.columbia.edu/libraries.html, and hours are read live from hours.library.columbia.edu each time you open the page. study room counts come from the libraries' booking systems and refresh about every 15 minutes. busyness and noise are estimates, not live counts: they follow the time of day and the point in the semester (midterms, finals, breaks), shaped by student write-ups in the spectator, bwog, the barnard bulletin and her campus, a student-written library ranking, an r/columbia thread, columbia news, and teachers college library visitor counts. where a library has bookable rooms, how many are booked right now nudges the estimate a little. noise, outlet and temperature notes come from the same sources. if you tap "how busy is it right now?" on a card, your report replaces the estimate on your device for 2 hours. your reports and the libraries you follow are saved only on your own device.</p></details>
+  <details class="about"><summary>about the data</summary><p>the library list comes from library.columbia.edu/libraries.html, and hours are read live from hours.library.columbia.edu each time you open the page. study room counts come from the libraries' booking systems and refresh every so often (each card says what time its count is from). busyness and noise are estimates, not live counts: they follow the time of day and the point in the semester (midterms, finals, breaks), shaped by student write-ups in the spectator, bwog, the barnard bulletin and her campus, a student-written library ranking, an r/columbia thread, columbia news, and teachers college library visitor counts. where a library has bookable rooms, how many are booked right now nudges the estimate a little. noise, outlet and temperature notes come from the same sources. if you tap "how busy is it right now?" on a card, your report replaces the estimate on your device for 2 hours. your reports and the libraries you follow are saved only on your own device.</p></details>
   <p>not affiliated with columbia university. hours change during breaks and finals, so check <a href="https://hours.library.columbia.edu" target="_blank" rel="noopener">hours.library.columbia.edu</a> before you go.</p>
   <p class="sign">lib-ing with love - ivy tjoeng</p>
 </footer>
@@ -329,6 +329,8 @@ const LIBS = [
    vibe:"calm, historic reading room", note:"closed for upgrades; collections and services still available",
    page:"https://library.columbia.edu/libraries/eastasian.html", hoursPage:"https://hours.library.columbia.edu/locations/eastasian"},
 ];
+// keep the regular (non-finals) week, since the live hours overwrite lib.hours
+for(const l of LIBS) l.regular=l.hours.map(r=>r&&r.slice());
 const DAYS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 const DLONG=["sunday","monday","tuesday","wednesday","thursday","friday","saturday"];
 
@@ -603,6 +605,15 @@ function syncHours(){
 }
 // yesterday's hours, for libraries still open from last night
 function prevDay(l,now){ return l.prev!==undefined?l.prev:l.hours[(now.day+6)%7]; }
+// during study days and finals: are the hours it's open on right now different from its
+// regular week? (if still open from last night, that's yesterday's hours)
+function finalsHours(l,now,st){
+  if(!liveHours||!l.byDate||st.state==="closed"||!/finals|study days/.test(season().name)) return false;
+  const prev=prevDay(l,now), today=l.hours[now.day];
+  const carry=prev&&prev[1]>24&&now.t<prev[1]-24&&!(today&&today[0]===0);
+  const r=carry?prev:today, reg=l.regular[carry?(now.day+6)%7:now.day];
+  return JSON.stringify(r)!==JSON.stringify(reg);
+}
 
 // live room counts: a github actions job saves rooms.json about every 15 minutes
 // (scripts/fetch_rooms.py), since the booking systems can't be read from the browser.
@@ -615,9 +626,13 @@ function roomCount(l,closed){
   const c=roomData&&roomData.libs&&roomData.libs[l.id];
   if(!c||!c.total||closed) return null;
   const age=(Date.now()-new Date(roomData.updated))/60000;
-  if(!(age<90)) return null; // older than 1.5 hours: don't show stale numbers
+  // github's scheduler often runs hours apart, so keep showing the last count with its time;
+  // only drop counts older than 12 hours, which would be from another day
+  if(!(age<720)) return null;
   const asOf=fmt(+roomData.updated.slice(11,13)+(+roomData.updated.slice(14,16))/60);
-  const nxt=c.next?fmt(+c.next.slice(0,2)+(+c.next.slice(3,5))/60):"";
+  // "next opening" only while it's still ahead (same day as the count, later than now)
+  const nt=c.next?+c.next.slice(0,2)+(+c.next.slice(3,5))/60:null;
+  const nxt=nt!==null&&roomData.updated.slice(0,10)===nyDate()&&nt>nyNow().t?fmt(nt):"";
   return {head:`study rooms: <b class="${c.free?"":"full"}">${c.free} / ${c.total}</b>`,
     sub:`${!c.free&&nxt?`next opening ${nxt} · `:""}as of ${asOf}`};
 }
@@ -723,7 +738,7 @@ function render(){
     const x=EXTRA[l.id], E=EST[l.id]||{}, on=watched.has(l.id), closed=st.state==="closed";
     const allDay=l.hours[now.day]&&l.hours[now.day][0]===0&&l.hours[now.day][1]===24;
     const stCls=allDay?"allday":st.state;
-    const label=closed?st.label.replace("closed · ","closed. "):st.label;
+    const label=closed?st.label.replace("closed · ","closed. "):st.label+(finalsHours(l,now,st)?" · finals hours":"");
     const todayTxt=allDay?"open 24/7":"today: "+range(l.hours[now.day]).replace("–","-");
     // the next 7 days starting today, from the live hours when we have them
     // the next 7 days starting today; days in a row with the same hours and note share one line
